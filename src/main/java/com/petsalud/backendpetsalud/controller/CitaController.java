@@ -39,10 +39,10 @@ public class CitaController {
         return ResponseEntity.ok(citaActualizada);
     }
 
+    /** Cancela la cita (cambia su estado a CANCELADA; ya no se elimina el registro). */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> cancelarCita(@PathVariable Long id) {
-        citaService.cancelarCita(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<Cita> cancelarCita(@PathVariable Long id) {
+        return ResponseEntity.ok(citaService.cancelarCita(id));
     }
 
     @GetMapping("/mascota/{mascotaId}")

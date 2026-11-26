@@ -3,7 +3,9 @@ package com.petsalud.backendpetsalud.controller;
 import com.petsalud.backendpetsalud.entity.Recompensa;
 import com.petsalud.backendpetsalud.service.RecompensaService;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.petsalud.backendpetsalud.security.ControlAccesoPropietario;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -13,6 +15,9 @@ public class RecompensaController {
 
     @Autowired
     private RecompensaService recompensaService;
+
+    @Autowired
+    private ControlAccesoPropietario controlAcceso;
 
     @PostMapping("/usuario/{usuarioId}")
     public ResponseEntity<Recompensa> agregarRecompensa(@PathVariable Long usuarioId, @RequestBody Recompensa recompensa) {
@@ -28,7 +33,9 @@ public class RecompensaController {
     }
 
     @GetMapping("/usuario/{usuarioId}")
-    public ResponseEntity<List<Recompensa>> listarRecompensasPorUsuario(@PathVariable Long usuarioId) {
+    public ResponseEntity<List<Recompensa>> listarRecompensasPorUsuario(@PathVariable Long usuarioId,
+            Authentication autenticacion) {
+        controlAcceso.verificarAccesoAUsuario(usuarioId, autenticacion);
         List<Recompensa> recompensas = recompensaService.listarRecompensasPorUsuario(usuarioId);
         return ResponseEntity.ok(recompensas);
     }

@@ -1,10 +1,13 @@
 package com.petsalud.backendpetsalud.controller;
 
 import com.petsalud.backendpetsalud.entity.Mascota;
+import com.petsalud.backendpetsalud.security.ControlAccesoPropietario;
 import com.petsalud.backendpetsalud.service.MascotaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
@@ -14,8 +17,14 @@ public class MascotaController {
     @Autowired
     private MascotaService mascotaService;
 
+    @Autowired
+    private ControlAccesoPropietario controlAcceso;
+
     @PostMapping("/propietario/{propietarioId}")
-    public ResponseEntity<Mascota> registrarMascota(@PathVariable Long propietarioId, @RequestBody Mascota mascota) {
+    public ResponseEntity<Mascota> registrarMascota(@PathVariable Long propietarioId,
+                                                    @RequestBody Mascota mascota,
+                                                    Authentication autenticacion) {
+        controlAcceso.verificarAccesoAUsuario(propietarioId, autenticacion);
         Mascota nuevaMascota = mascotaService.registrarMascota(mascota, propietarioId);
         return ResponseEntity.ok(nuevaMascota);
     }
@@ -40,7 +49,9 @@ public class MascotaController {
     }
 
     @GetMapping("/propietario/{propietarioId}")
-    public ResponseEntity<List<Mascota>> listarMascotasPorPropietario(@PathVariable Long propietarioId) {
+    public ResponseEntity<List<Mascota>> listarMascotasPorPropietario(@PathVariable Long propietarioId,
+                                                                      Authentication autenticacion) {
+        controlAcceso.verificarAccesoAUsuario(propietarioId, autenticacion);
         List<Mascota> mascotas = mascotaService.listarMascotasPorPropietario(propietarioId);
         return ResponseEntity.ok(mascotas);
     }

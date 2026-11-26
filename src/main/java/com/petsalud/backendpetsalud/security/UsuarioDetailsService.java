@@ -16,8 +16,10 @@ public class UsuarioDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        Usuario usuario = usuarioRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado con email: " + email));
+        String emailNormalizado = email == null ? "" : email.trim().toLowerCase();
+        Usuario usuario = usuarioRepository.findByEmail(emailNormalizado)
+                // Mensaje genérico: no revela si el email existe (evita enumeración de usuarios)
+                .orElseThrow(() -> new UsernameNotFoundException("Credenciales inválidas"));
         return new UsuarioDetails(usuario);
     }
 }

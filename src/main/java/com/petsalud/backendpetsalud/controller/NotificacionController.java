@@ -3,7 +3,9 @@ package com.petsalud.backendpetsalud.controller;
 import com.petsalud.backendpetsalud.entity.Notificacion;
 import com.petsalud.backendpetsalud.service.NotificacionService;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.petsalud.backendpetsalud.security.ControlAccesoPropietario;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -13,6 +15,9 @@ public class NotificacionController {
 
     @Autowired
     private NotificacionService notificacionService;
+
+    @Autowired
+    private ControlAccesoPropietario controlAcceso;
 
     @PostMapping("/usuario/{usuarioId}")
     public ResponseEntity<Notificacion> enviarNotificacion(@PathVariable Long usuarioId, @RequestBody Notificacion notificacion) {
@@ -28,13 +33,17 @@ public class NotificacionController {
     }
 
     @GetMapping("/usuario/{usuarioId}")
-    public ResponseEntity<List<Notificacion>> listarNotificacionesPorUsuario(@PathVariable Long usuarioId) {
+    public ResponseEntity<List<Notificacion>> listarNotificacionesPorUsuario(@PathVariable Long usuarioId,
+            Authentication autenticacion) {
+        controlAcceso.verificarAccesoAUsuario(usuarioId, autenticacion);
         List<Notificacion> notificaciones = notificacionService.listarNotificacionesPorUsuario(usuarioId);
         return ResponseEntity.ok(notificaciones);
     }
 
     @GetMapping("/usuario/{usuarioId}/no-leidas")
-    public ResponseEntity<List<Notificacion>> listarNotificacionesNoLeidas(@PathVariable Long usuarioId) {
+    public ResponseEntity<List<Notificacion>> listarNotificacionesNoLeidas(@PathVariable Long usuarioId,
+            Authentication autenticacion) {
+        controlAcceso.verificarAccesoAUsuario(usuarioId, autenticacion);
         List<Notificacion> notificaciones = notificacionService.listarNotificacionesNoLeidas(usuarioId);
         return ResponseEntity.ok(notificaciones);
     }

@@ -21,6 +21,12 @@ public class UsuarioController {
         return ResponseEntity.ok(nuevoUsuario);
     }
 
+    /** Alta administrativa (solo ADMIN): permite crear usuarios VETERINARIO o ADMIN. */
+    @PostMapping
+    public ResponseEntity<Usuario> crearUsuario(@RequestBody Usuario usuario) {
+        return ResponseEntity.ok(usuarioService.crearUsuarioConRol(usuario));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<Usuario> obtenerUsuarioPorId(@PathVariable Long id) {
         return usuarioService.obtenerUsuarioPorId(id)

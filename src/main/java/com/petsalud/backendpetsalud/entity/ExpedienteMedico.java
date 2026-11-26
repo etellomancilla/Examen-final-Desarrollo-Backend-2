@@ -1,6 +1,5 @@
 package com.petsalud.backendpetsalud.entity;
 
-
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,10 +22,12 @@ public class ExpedienteMedico {
 
     private LocalDateTime fecha;
 
+    @Column(length = 2000)
     private String descripcion;
 
     private String diagnostico;
 
+    @Column(length = 2000)
     private String tratamiento;
 
     // Relaciones
@@ -37,4 +38,18 @@ public class ExpedienteMedico {
     @ManyToOne
     @JoinColumn(name = "veterinario_id")
     private Usuario veterinario;
+
+    /** Un registro clínico está completo si tiene descripción, diagnóstico y tratamiento. */
+    public boolean tieneDatosClinicosCompletos() {
+        return noVacio(descripcion) && noVacio(diagnostico) && noVacio(tratamiento);
+    }
+
+    /** Completo = datos clínicos + mascota + veterinario responsable + fecha. */
+    public boolean esCompleto() {
+        return tieneDatosClinicosCompletos() && mascota != null && veterinario != null && fecha != null;
+    }
+
+    private static boolean noVacio(String valor) {
+        return valor != null && !valor.isBlank();
+    }
 }

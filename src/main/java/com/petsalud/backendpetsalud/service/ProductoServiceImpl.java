@@ -1,5 +1,7 @@
 package com.petsalud.backendpetsalud.service;
 
+import com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException;
+
 import com.petsalud.backendpetsalud.entity.Producto;
 import com.petsalud.backendpetsalud.repository.ProductoRepository;
 import com.petsalud.backendpetsalud.service.ProductoService;
@@ -39,7 +41,7 @@ public class ProductoServiceImpl implements ProductoService {
             producto.setStock(productoActualizado.getStock());
             producto.setCategoria(productoActualizado.getCategoria());
             return productoRepository.save(producto);
-        }).orElseThrow(() -> new IllegalArgumentException("Producto no encontrado"));
+        }).orElseThrow(() -> new RecursoNoEncontradoException("Producto no encontrado"));
     }
 
     @Override

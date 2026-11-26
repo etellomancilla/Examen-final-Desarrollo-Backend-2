@@ -5,15 +5,20 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import java.util.Collections;
 import java.util.Collection;
+import java.util.Collections;
 
+/** Adaptador entre la entidad Usuario y el modelo de Spring Security. La autoridad es el nombre del rol. */
 public class UsuarioDetails implements UserDetails {
 
     private final Usuario usuario;
 
     public UsuarioDetails(Usuario usuario) {
         this.usuario = usuario;
+    }
+
+    public Usuario getUsuario() {
+        return usuario;
     }
 
     @Override
@@ -33,21 +38,21 @@ public class UsuarioDetails implements UserDetails {
 
     @Override
     public boolean isAccountNonExpired() {
-        return true; // Puedes implementar lógica adicional si es necesario
+        return true;
     }
 
     @Override
     public boolean isAccountNonLocked() {
-        return true; // Puedes implementar lógica adicional si es necesario
+        return true;
     }
 
     @Override
     public boolean isCredentialsNonExpired() {
-        return true; // Puedes implementar lógica adicional si es necesario
+        return true;
     }
 
     @Override
     public boolean isEnabled() {
-        return true; // Puedes implementar lógica adicional si es necesario
+        return true;
     }
 }

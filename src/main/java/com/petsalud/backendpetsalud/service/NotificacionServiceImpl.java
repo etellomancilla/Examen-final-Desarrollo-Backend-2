@@ -1,5 +1,7 @@
 package com.petsalud.backendpetsalud.service;
 
+import com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException;
+
 import com.petsalud.backendpetsalud.entity.Notificacion;
 import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.repository.NotificacionRepository;
@@ -24,7 +26,7 @@ public class NotificacionServiceImpl implements NotificacionService {
     @Override
     public Notificacion enviarNotificacion(Long usuarioId, Notificacion notificacion) {
         Usuario usuario = usuarioRepository.findById(usuarioId)
-                .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
         notificacion.setUsuario(usuario);
         notificacion.setFecha(LocalDateTime.now());

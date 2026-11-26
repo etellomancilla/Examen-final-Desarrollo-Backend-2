@@ -1,23 +1,31 @@
 package com.petsalud.backendpetsalud.security;
 
-import com.petsalud.backendpetsalud.security.UsuarioDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.*;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.*;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.bcrypt.*;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 
 import static org.springframework.security.config.Customizer.withDefaults;
 
+/**
+ * Autenticación: usuario (email) + contraseña vía HTTP Basic, contraseñas con BCrypt.
+ * Autorización: reglas por rol (CLIENTE, VETERINARIO, ADMIN) para cada recurso de la API.
+ * Las reglas se evalúan en orden: primero las más específicas.
+ */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    static final String CLIENTE = "CLIENTE";
+    static final String VETERINARIO = "VETERINARIO";
+    static final String ADMIN = "ADMIN";
 
     @Autowired
     private UsuarioDetailsService usuarioDetailsService;
@@ -25,19 +33,54 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf
-                        .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                )
-                .authorizeRequests(auth -> auth
-                        .requestMatchers("/api/usuarios/registro", "/api/login").permitAll()
-                        .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
-                        .requestMatchers("/api/veterinario/**").hasAnyAuthority("VETERINARIO", "ADMIN")
+                // API REST stateless autenticada por cabecera Authorization (no por cookie de sesión):
+                // CSRF no aplica. Con CSRF activo, todo POST/PUT/DELETE respondía 403.
+                .csrf(AbstractHttpConfigurer::disable)
+                .authorizeHttpRequests(auth -> auth
+                        // ---- Público ----
+                        .requestMatchers(HttpMethod.POST, "/api/usuarios/registro").permitAll()
+                        .requestMatchers("/error").permitAll()
+
+                        // ---- Usuarios: solo administración ----
+                        .requestMatchers("/api/usuarios/**").hasAuthority(ADMIN)
+
+                        // ---- Expedientes médicos: información sensible ----
+                        .requestMatchers(HttpMethod.DELETE, "/api/expedientes/**").hasAuthority(ADMIN)
+                        .requestMatchers("/api/expedientes/**").hasAnyAuthority(VETERINARIO, ADMIN)
+
+                        // ---- Citas ----
+                        .requestMatchers(HttpMethod.POST, "/api/citas").hasAnyAuthority(CLIENTE, ADMIN)
+                        .requestMatchers(HttpMethod.PUT, "/api/citas/*/estado").hasAnyAuthority(VETERINARIO, ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/api/citas/veterinario/**", "/api/citas/entre-fechas")
+                            .hasAnyAuthority(VETERINARIO, ADMIN)
+                        .requestMatchers("/api/citas/**").authenticated()
+
+                        // ---- Mascotas ----
+                        .requestMatchers(HttpMethod.DELETE, "/api/mascotas/**").hasAuthority(ADMIN)
+                        .requestMatchers(HttpMethod.POST, "/api/mascotas/**").hasAnyAuthority(CLIENTE, ADMIN)
+                        .requestMatchers(HttpMethod.PUT, "/api/mascotas/**").hasAnyAuthority(CLIENTE, ADMIN)
+                        .requestMatchers("/api/mascotas/**").authenticated()
+
+                        // ---- Productos: catálogo para autenticados; gestión e inventario solo ADMIN ----
+                        .requestMatchers(HttpMethod.GET, "/api/productos/stock-bajo").hasAuthority(ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/api/productos/**").authenticated()
+                        .requestMatchers("/api/productos/**").hasAuthority(ADMIN)
+
+                        // ---- Ventas ----
+                        .requestMatchers(HttpMethod.POST, "/api/ventas").hasAnyAuthority(CLIENTE, ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/api/ventas").hasAuthority(ADMIN)
+                        .requestMatchers("/api/ventas/**").authenticated()
+
+                        // ---- Notificaciones y recompensas: las emite/elimina la clínica ----
+                        .requestMatchers(HttpMethod.POST, "/api/notificaciones/**", "/api/recompensas/**").hasAuthority(ADMIN)
+                        .requestMatchers(HttpMethod.DELETE, "/api/notificaciones/**", "/api/recompensas/**").hasAuthority(ADMIN)
+                        .requestMatchers("/api/notificaciones/**", "/api/recompensas/**").authenticated()
+
+                        // ---- Cualquier otra ruta requiere autenticación ----
                         .anyRequest().authenticated()
                 )
                 .userDetailsService(usuarioDetailsService)
-                .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                )
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .httpBasic(withDefaults());
 
         return http.build();
@@ -46,11 +89,5 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
-    }
-
-    // Necesario para la autenticación en AuthController
-    @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
-        return authenticationConfiguration.getAuthenticationManager();
     }
 }
