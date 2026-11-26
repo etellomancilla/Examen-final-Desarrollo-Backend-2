@@ -1,8 +1,9 @@
 # Backend Clínica Veterinaria PetSalud
 
 Backend REST (Spring Boot 3.3 · Java 17+) para la Clínica Veterinaria **PetSalud**, con
-**autenticación por usuario y contraseña**, **autorización por rol** (`CLIENTE`, `VETERINARIO`, `ADMIN`)
-y una suite de **164 pruebas unitarias** (JUnit 5 + Mockito + Spring Security Test) con reportes HTML/XML y cobertura JaCoCo.
+**autenticación por usuario y contraseña con JWT** (Spring Security + BCrypt + jjwt),
+**autorización por rol** (`CLIENTE`, `VETERINARIO`, `ADMIN`)
+y una suite de **188 pruebas unitarias** (JUnit 5 + Mockito + Spring Security Test) con reportes HTML/XML y cobertura JaCoCo.
 
 > Actividad sumativa — Desarrollo Backend II (PBY2202), semana 6:
 > *Aplicando mecanismos de autenticación en microservicios y validando su implementación con pruebas unitarias.*
@@ -11,13 +12,11 @@ y una suite de **164 pruebas unitarias** (JUnit 5 + Mockito + Spring Security Te
 
 | Indicador | Valor |
 |---|---|
-| Pruebas ejecutadas | **164** — 0 fallos, 0 errores, 0 omitidas |
-| Cobertura de líneas (JaCoCo) | **100 %** (478/478) |
-| Cobertura de instrucciones | **100 %** (2.309/2.309) |
-| Cobertura de ramas | **95,6 %** (151/158) |
+| Pruebas ejecutadas | **188** — 0 fallos, 0 errores, 0 omitidas |
+| Cobertura de líneas (JaCoCo) | **100 %** (569/569) |
+| Cobertura de instrucciones | **100 %** (2.694/2.694) |
+| Cobertura de ramas | **96,1 %** (173/180) |
 | Umbral exigido por la build (`jacoco:check`) | ≥ 80 % de líneas |
-
-Evidencias (capturas y logs) en [`docs/evidencias/`](docs/evidencias/).
 
 ## Requisitos
 
@@ -44,36 +43,56 @@ Evidencias (capturas y logs) en [`docs/evidencias/`](docs/evidencias/).
 
 ```bash
 export DB_USERNAME=root DB_PASSWORD=******
+export JWT_SECRET='una-clave-larga-y-aleatoria-de-32+-caracteres'   # OBLIGATORIA (fail-fast si falta)
+export JWT_EXPIRACION_MINUTOS=60                                     # opcional (por defecto 60)
 export ADMIN_EMAIL=admin@petsalud.cl ADMIN_PASSWORD=CambiarEsto123   # crea el primer ADMIN si la BD está vacía
 ./mvnw spring-boot:run
 ```
 
-Ejemplos (HTTP Basic):
+### Autenticación con JWT
 
 ```bash
-# Registro público (siempre queda como CLIENTE)
+# 1. Registro público (siempre queda como CLIENTE)
 curl -X POST localhost:8080/api/usuarios/registro -H 'Content-Type: application/json' \
      -d '{"email":"ana@mail.cl","password":"ClaveSegura1","nombre":"Ana"}'
 
-# Verificar credenciales y rol
-curl -u ana@mail.cl:ClaveSegura1 localhost:8080/api/auth/me
+# 2. Login: email + contraseña -> token JWT (HS256, expira en 60 min)
+curl -X POST localhost:8080/api/auth/login -H 'Content-Type: application/json' \
+     -d '{"email":"ana@mail.cl","password":"ClaveSegura1"}'
+# {"token":"eyJhbGciOiJIUzI1NiJ9...","tipo":"Bearer","expiraEnSegundos":3600,"email":"ana@mail.cl","rol":"CLIENTE"}
+
+# 3. Usar el token en cada petición
+curl -H "Authorization: Bearer <token>" localhost:8080/api/auth/me
 ```
+
+| Situación | Respuesta |
+|---|---|
+| Sin token / HTTP Basic | `401` + `WWW-Authenticate: Bearer` |
+| Token adulterado, expirado, firmado con otra clave o `alg=none` | `401` + `error="invalid_token"` |
+| Contraseña incorrecta o email inexistente | `401` "Credenciales inválidas" (mismo mensaje) |
+| Token válido pero rol sin permiso | `403` JSON |
+
+El token contiene `sub` (email), `rol`, `iss`, `iat`, `exp` y `jti`; nunca la contraseña.
+El usuario y su rol se recargan desde la BD en cada petición: si un ADMIN elimina o degrada a un usuario,
+su token deja de otorgar esos permisos de inmediato.
 
 ## Estructura
 
 ```
 src/main/java/com/petsalud/backendpetsalud
-├── controller/   Endpoints REST (+ AuthController /api/auth/me)
+├── controller/   Endpoints REST (+ AuthController: /api/auth/login, /api/auth/me)
+├── dto/          LoginRequest, LoginResponse
 ├── entity/       Entidades JPA con reglas de dominio (Cita, EstadoCita, Mascota, Venta, Producto…)
 ├── exception/    RecursoNoEncontradoException + GlobalExceptionHandler (400/403/404/409)
 ├── repository/   Spring Data JPA
-├── security/     SecurityConfig, UsuarioDetailsService, ControlAccesoPropietario, AdminInicial
+├── security/     SecurityConfig, JwtService, JwtAuthenticationFilter, RespuestasSeguridadJson,
+│                 UsuarioDetailsService, ControlAccesoPropietario, AdminInicial
 └── service/      Lógica de negocio
 src/test/java/com/petsalud/backendpetsalud
 ├── entity/       Pruebas de dominio puras (JUnit 5)
 ├── service/      Pruebas de servicios con Mockito
-├── security/     Pruebas de componentes de seguridad
-├── controller/   Pruebas de autenticación y autorización por rol (@WebMvcTest + MockMvc)
+├── security/     Pruebas de JwtService y demás componentes de seguridad
+├── controller/   Pruebas de login JWT y autorización por rol (@WebMvcTest + MockMvc)
 └── repository/   Consultas JPA sobre H2 (@DataJpaTest)
 ```
 
@@ -81,7 +100,7 @@ src/test/java/com/petsalud/backendpetsalud
 
 | Recurso | Anónimo | CLIENTE | VETERINARIO | ADMIN |
 |---|:-:|:-:|:-:|:-:|
-| `POST /api/usuarios/registro` | ✅ | ✅ | ✅ | ✅ |
+| `POST /api/usuarios/registro`, `POST /api/auth/login` | ✅ | ✅ | ✅ | ✅ |
 | `/api/usuarios/**` (gestión) | 401 | 403 | 403 | ✅ |
 | `POST /api/citas` (agendar) | 401 | ✅ | 403 | ✅ |
 | `PUT /api/citas/{id}/estado` | 401 | 403 | ✅ | ✅ |
@@ -114,8 +133,11 @@ src/test/java/com/petsalud/backendpetsalud
 | 11 | Venta descontaba stock parcialmente si fallaba; no permitía 2 unidades del mismo producto | Validación previa + `@Transactional`; cantidades por producto |
 | 12 | Excepciones de negocio → HTTP 500 | `GlobalExceptionHandler` (400/403/404/409) |
 | 13 | JDK 23+ no ejecuta Lombok automáticamente | `annotationProcessorPaths` en `maven-compiler-plugin` |
+| 14 | HTTP Basic: credenciales en cada petición, sin expiración | **JWT** firmado HS256 con expiración, clave obligatoria ≥ 32 caracteres, 401/403 en JSON |
 
 ## Integrantes
 
 - Enrique Tello Mancilla
-- _(completar integrantes del grupo)_
+- Felipe Bustamante Latorre
+
+Analista Programador Computacional · Profesor: Marcelo Zepeda

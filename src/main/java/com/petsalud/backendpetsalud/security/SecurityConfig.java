@@ -4,6 +4,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -11,11 +14,11 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-
-import static org.springframework.security.config.Customizer.withDefaults;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
- * Autenticación: usuario (email) + contraseña vía HTTP Basic, contraseñas con BCrypt.
+ * Autenticación: el usuario envía email + contraseña a POST /api/auth/login (verificados con BCrypt)
+ * y recibe un JWT firmado; luego lo envía en cada petición como "Authorization: Bearer &lt;token&gt;".
  * Autorización: reglas por rol (CLIENTE, VETERINARIO, ADMIN) para cada recurso de la API.
  * Las reglas se evalúan en orden: primero las más específicas.
  */
@@ -30,15 +33,21 @@ public class SecurityConfig {
     @Autowired
     private UsuarioDetailsService usuarioDetailsService;
 
+    @Autowired
+    private JwtService jwtService;
+
+    @Autowired
+    private RespuestasSeguridadJson respuestasSeguridad;
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                // API REST stateless autenticada por cabecera Authorization (no por cookie de sesión):
+                // API REST stateless autenticada por cabecera Authorization: Bearer (no por cookie de sesión):
                 // CSRF no aplica. Con CSRF activo, todo POST/PUT/DELETE respondía 403.
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         // ---- Público ----
-                        .requestMatchers(HttpMethod.POST, "/api/usuarios/registro").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/usuarios/registro", "/api/auth/login").permitAll()
                         .requestMatchers("/error").permitAll()
 
                         // ---- Usuarios: solo administración ----
@@ -79,9 +88,15 @@ public class SecurityConfig {
                         // ---- Cualquier otra ruta requiere autenticación ----
                         .anyRequest().authenticated()
                 )
-                .userDetailsService(usuarioDetailsService)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .httpBasic(withDefaults());
+                // Sin HTTP Basic ni formulario: la única forma de autenticarse es con un JWT válido
+                .httpBasic(AbstractHttpConfigurer::disable)
+                .formLogin(AbstractHttpConfigurer::disable)
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint(respuestasSeguridad)   // 401 JSON + WWW-Authenticate: Bearer
+                        .accessDeniedHandler(respuestasSeguridad))       // 403 JSON
+                .addFilterBefore(new JwtAuthenticationFilter(jwtService, usuarioDetailsService),
+                        UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
@@ -89,5 +104,14 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    /** Verifica email + contraseña (BCrypt) en el login. Oculta si el email existe o no. */
+    @Bean
+    public AuthenticationManager authenticationManager(PasswordEncoder passwordEncoder) {
+        DaoAuthenticationProvider proveedor = new DaoAuthenticationProvider();
+        proveedor.setUserDetailsService(usuarioDetailsService);
+        proveedor.setPasswordEncoder(passwordEncoder);
+        return new ProviderManager(proveedor);
     }
 }

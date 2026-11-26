@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.petsalud.backendpetsalud.DatosPrueba;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
 import com.petsalud.backendpetsalud.security.ControlAccesoPropietario;
+import com.petsalud.backendpetsalud.security.JwtService;
+import com.petsalud.backendpetsalud.security.RespuestasSeguridadJson;
 import com.petsalud.backendpetsalud.security.SecurityConfig;
 import com.petsalud.backendpetsalud.security.UsuarioDetailsService;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,10 +20,11 @@ import static org.mockito.Mockito.lenient;
 
 /**
  * Base para pruebas de seguridad de la capa web (@WebMvcTest).
- * Carga la configuración de seguridad REAL (SecurityConfig + UsuarioDetailsService)
+ * Carga la configuración de seguridad REAL (SecurityConfig, filtro JWT, UsuarioDetailsService)
  * y simula solo la capa de datos, para validar 401 / 403 / 2xx por rol.
  */
-@Import({SecurityConfig.class, UsuarioDetailsService.class, ControlAccesoPropietario.class})
+@Import({SecurityConfig.class, UsuarioDetailsService.class, ControlAccesoPropietario.class,
+        JwtService.class, RespuestasSeguridadJson.class})
 abstract class SeguridadWebTestBase {
 
     @Autowired protected MockMvc mockMvc;
