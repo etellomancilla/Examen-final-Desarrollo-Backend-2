@@ -38,7 +38,7 @@ public class MascotaController {
     @Autowired
     private MascotaModelAssembler assembler;
 
-    @Operation(summary = "Listar todas las mascotas", description = "Solo VETERINARIO y ADMIN.")
+    @Operation(operationId = "listarMascotas", summary = "Listar todas las mascotas", description = "Solo VETERINARIO y ADMIN.")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "Colección de mascotas con enlaces HATEOAS")})
     @GetMapping
     public ResponseEntity<CollectionModel<EntityModel<Mascota>>> listarTodas() {

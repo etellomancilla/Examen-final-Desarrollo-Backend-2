@@ -864,6 +864,16 @@
               }
             }
           },
+          "409": {
+            "description": "Algún producto no tiene stock suficiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "201": {
             "description": "Venta registrada; la cabecera Location apunta al nuevo recurso",
             "content": {
@@ -919,16 +929,6 @@
                       }
                     }
                   }
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Algún producto no tiene stock suficiente",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1860,7 +1860,7 @@
         ],
         "summary": "Listar todas las citas",
         "description": "Devuelve todas las citas de la clínica en formato HAL. Solo VETERINARIO y ADMIN.",
-        "operationId": "listarTodas_2",
+        "operationId": "listarCitas",
         "responses": {
           "200": {
             "description": "Colección de citas con enlaces HATEOAS",
@@ -1942,16 +1942,6 @@
           "required": true
         },
         "responses": {
-          "404": {
-            "description": "La mascota o el veterinario no existen",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
           "201": {
             "description": "Cita creada; la cabecera Location apunta al nuevo recurso",
             "content": {
@@ -2008,6 +1998,16 @@
                       }
                     }
                   }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "La mascota o el veterinario no existen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -2306,7 +2306,7 @@
         ],
         "summary": "Listar todos los movimientos de puntos",
         "description": "Solo ADMIN.",
-        "operationId": "listarTodas",
+        "operationId": "listarRecompensas",
         "responses": {
           "200": {
             "description": "Colección de movimientos con enlaces HATEOAS",
@@ -2816,7 +2816,7 @@
         ],
         "summary": "Listar todas las mascotas",
         "description": "Solo VETERINARIO y ADMIN.",
-        "operationId": "listarTodas_1",
+        "operationId": "listarMascotas",
         "responses": {
           "200": {
             "description": "Colección de mascotas con enlaces HATEOAS",
@@ -3086,16 +3086,6 @@
           }
         ],
         "responses": {
-          "404": {
-            "description": "No existe una cita con ese id",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
           "200": {
             "description": "Cita encontrada",
             "content": {
@@ -3152,6 +3142,16 @@
                       }
                     }
                   }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe una cita con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }

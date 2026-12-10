@@ -40,7 +40,7 @@ public class RecompensaController {
     @Autowired
     private RecompensaModelAssembler assembler;
 
-    @Operation(summary = "Listar todos los movimientos de puntos", description = "Solo ADMIN.")
+    @Operation(operationId = "listarRecompensas", summary = "Listar todos los movimientos de puntos", description = "Solo ADMIN.")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "Colección de movimientos con enlaces HATEOAS")})
     @GetMapping
     public ResponseEntity<CollectionModel<EntityModel<Recompensa>>> listarTodas() {

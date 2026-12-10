@@ -109,6 +109,14 @@ class ContratoOpenApiTest {
     }
 
     @Test
+    @DisplayName("Cada operación tiene un operationId único y legible (sin sufijos _1, _2 generados por colisión)")
+    void operationIdsUnicos() {
+        List<String> ids = operaciones().stream().map(op -> op.nodo().path("operationId").asText()).toList();
+        assertThat(ids).doesNotHaveDuplicates().allSatisfy(id -> assertThat(id).isNotBlank().doesNotMatch(".*_\\d+$"));
+        assertThat(ids).contains("listarCitas", "obtenerCitaPorId", "agendarCita", "listarTodasLasVentas", "listarTodos");
+    }
+
+    @Test
     @DisplayName("Las operaciones protegidas documentan 401 y 403; las públicas no exigen token")
     void seguridadDocumentada() {
         for (Operacion op : operaciones()) {

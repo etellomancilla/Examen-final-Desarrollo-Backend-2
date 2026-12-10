@@ -39,7 +39,7 @@ public class CitaController {
     @Autowired
     private CitaModelAssembler assembler;
 
-    @Operation(summary = "Listar todas las citas",
+    @Operation(operationId = "listarCitas", summary = "Listar todas las citas",
             description = "Devuelve todas las citas de la clínica en formato HAL. Solo VETERINARIO y ADMIN.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Colección de citas con enlaces HATEOAS",
