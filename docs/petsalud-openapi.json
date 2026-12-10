@@ -90,6 +90,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe un usuario con ese id"
                 }
               }
             }
@@ -110,6 +116,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -120,6 +132,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -163,6 +181,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe un usuario con ese id"
                 }
               }
             }
@@ -183,6 +207,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -193,6 +223,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -226,6 +262,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe un usuario con ese id"
                 }
               }
             }
@@ -239,6 +281,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -249,6 +297,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -283,6 +337,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe un producto con ese id"
                 }
               }
             }
@@ -303,6 +363,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -313,6 +379,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -356,6 +428,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe un producto con ese id"
                 }
               }
             }
@@ -376,6 +454,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -386,6 +470,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -422,6 +512,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -432,6 +528,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -469,6 +571,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -479,6 +587,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -524,6 +638,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe una mascota con ese id"
                 }
               }
             }
@@ -534,6 +654,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -544,6 +670,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -597,6 +729,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe una mascota con ese id"
                 }
               }
             }
@@ -607,6 +745,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Datos inválidos"
                 }
               }
             }
@@ -617,6 +761,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -627,6 +777,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -660,6 +816,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe una mascota con ese id"
                 }
               }
             }
@@ -673,6 +835,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -683,6 +851,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -738,6 +912,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe una cita con ese id"
                 }
               }
             }
@@ -748,6 +928,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Estado inexistente"
                 }
               }
             }
@@ -758,6 +944,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 409,
+                  "error": "Conflict",
+                  "mensaje": "La cita ya está COMPLETADA o CANCELADA"
                 }
               }
             }
@@ -768,6 +960,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -778,6 +976,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -810,6 +1014,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -820,6 +1030,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -850,6 +1066,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Falta el cliente o la lista de productos está vacía"
                 }
               }
             }
@@ -860,6 +1082,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "El cliente o algún producto no existe"
                 }
               }
             }
@@ -870,6 +1098,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 409,
+                  "error": "Conflict",
+                  "mensaje": "Algún producto no tiene stock suficiente"
                 }
               }
             }
@@ -939,6 +1173,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -949,6 +1189,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -981,6 +1227,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -991,6 +1243,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -1021,6 +1279,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Datos inválidos o falta el rol"
                 }
               }
             }
@@ -1041,6 +1305,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -1051,6 +1321,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -1093,6 +1369,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Email inválido o ya registrado, o contraseña de menos de 8 caracteres"
                 }
               }
             }
@@ -1139,6 +1421,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -1149,6 +1437,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -1202,6 +1496,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "El cliente no existe"
                 }
               }
             }
@@ -1212,6 +1512,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Los puntos deben ser mayores a 0"
                 }
               }
             }
@@ -1222,6 +1528,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -1232,6 +1544,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -1277,6 +1595,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 409,
+                  "error": "Conflict",
+                  "mensaje": "Saldo de puntos insuficiente"
                 }
               }
             }
@@ -1287,6 +1611,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "El cliente no existe"
                 }
               }
             }
@@ -1297,6 +1627,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Los puntos deben ser mayores a 0"
                 }
               }
             }
@@ -1317,6 +1653,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -1327,6 +1669,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -1359,6 +1707,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -1369,6 +1723,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -1409,6 +1769,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Ya existe un producto con ese nombre"
                 }
               }
             }
@@ -1419,6 +1785,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -1429,6 +1801,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -1474,6 +1852,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -1484,6 +1868,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -1537,6 +1927,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "El usuario no existe"
                 }
               }
             }
@@ -1547,6 +1943,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -1557,6 +1959,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -1602,6 +2010,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -1612,6 +2026,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -1655,6 +2075,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "El propietario no existe"
                 }
               }
             }
@@ -1665,6 +2091,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Falta el nombre o la especie, o la fecha de nacimiento es futura"
                 }
               }
             }
@@ -1685,6 +2117,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -1695,6 +2133,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -1727,6 +2171,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -1737,6 +2187,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -1816,6 +2272,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Faltan datos clínicos o el usuario no es veterinario"
                 }
               }
             }
@@ -1826,6 +2288,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "La mascota o el veterinario no existen"
                 }
               }
             }
@@ -1836,6 +2304,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -1846,6 +2320,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -1908,6 +2388,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -1918,6 +2404,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -1942,6 +2434,22 @@
           "required": true
         },
         "responses": {
+          "404": {
+            "description": "La mascota o el veterinario no existen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "La mascota o el veterinario no existen"
+                }
+              }
+            }
+          },
           "201": {
             "description": "Cita creada; la cabecera Location apunta al nuevo recurso",
             "content": {
@@ -2002,22 +2510,18 @@
               }
             }
           },
-          "404": {
-            "description": "La mascota o el veterinario no existen",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
           "409": {
             "description": "El veterinario ya tiene una cita agendada en ese horario",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 409,
+                  "error": "Conflict",
+                  "mensaje": "El veterinario ya tiene una cita agendada en ese horario"
                 }
               }
             }
@@ -2028,6 +2532,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Datos inválidos: fecha pasada, motivo vacío o el usuario no es veterinario"
                 }
               }
             }
@@ -2038,6 +2548,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -2048,6 +2564,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -2080,6 +2602,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "Credenciales inválidas"
                 }
               }
             }
@@ -2090,6 +2618,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Falta el email o la contraseña"
                 }
               }
             }
@@ -2217,6 +2751,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe una venta con ese id"
                 }
               }
             }
@@ -2227,6 +2767,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -2237,6 +2783,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -2282,6 +2834,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -2292,6 +2850,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -2324,6 +2888,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -2334,6 +2904,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -2378,6 +2954,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe un movimiento con ese id"
                 }
               }
             }
@@ -2388,6 +2970,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -2398,6 +2986,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -2431,6 +3025,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe un movimiento con ese id"
                 }
               }
             }
@@ -2444,6 +3044,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -2454,6 +3060,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -2499,6 +3111,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "El cliente no existe"
                 }
               }
             }
@@ -2509,6 +3127,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -2519,6 +3143,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -2554,6 +3184,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Falta el parámetro 'cantidad'"
                 }
               }
             }
@@ -2574,6 +3210,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -2584,6 +3226,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -2627,6 +3275,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -2637,6 +3291,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -2681,6 +3341,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe una notificación con ese id"
                 }
               }
             }
@@ -2691,6 +3357,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -2701,6 +3373,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -2737,6 +3415,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -2747,6 +3431,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -2792,6 +3482,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -2802,6 +3498,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -2834,6 +3536,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -2844,6 +3552,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -2878,6 +3592,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe un registro con ese id"
                 }
               }
             }
@@ -2937,6 +3657,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -2947,6 +3673,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -2980,6 +3712,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe un registro con ese id"
                 }
               }
             }
@@ -2993,6 +3731,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -3003,6 +3747,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -3047,6 +3797,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -3057,6 +3813,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -3086,6 +3848,22 @@
           }
         ],
         "responses": {
+          "404": {
+            "description": "No existe una cita con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe una cita con ese id"
+                }
+              }
+            }
+          },
           "200": {
             "description": "Cita encontrada",
             "content": {
@@ -3146,22 +3924,18 @@
               }
             }
           },
-          "404": {
-            "description": "No existe una cita con ese id",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
           "401": {
             "description": "No autenticado: falta el token, es inválido o expiró",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -3172,6 +3946,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -3205,6 +3985,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe una cita con ese id"
                 }
               }
             }
@@ -3225,6 +4011,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 409,
+                  "error": "Conflict",
+                  "mensaje": "La cita ya estaba COMPLETADA o CANCELADA"
                 }
               }
             }
@@ -3235,6 +4027,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -3245,6 +4043,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -3290,6 +4094,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -3300,6 +4110,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -3344,6 +4160,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -3354,6 +4176,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -3398,6 +4226,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Fechas mal formadas o 'fin' anterior a 'inicio'"
                 }
               }
             }
@@ -3418,6 +4252,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -3428,6 +4268,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }
@@ -3463,6 +4309,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
                 }
               }
             }
@@ -3473,6 +4325,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
                 }
               }
             }

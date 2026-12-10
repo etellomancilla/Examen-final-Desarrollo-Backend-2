@@ -133,7 +133,7 @@ class ContratoOpenApiTest {
     }
 
     @Test
-    @DisplayName("Todas las respuestas de error usan el esquema ErrorResponse")
+    @DisplayName("Todas las respuestas de error usan ErrorResponse con un ejemplo que corresponde a su código")
     void erroresConEsquema() {
         for (Operacion op : operaciones()) {
             op.nodo().get("responses").fields().forEachRemaining(r -> {
@@ -141,6 +141,10 @@ class ContratoOpenApiTest {
                     assertThat(r.getValue().at("/content/application~1json/schema/$ref").asText())
                             .as("esquema del %s en %s", r.getKey(), op.clave())
                             .isEqualTo("#/components/schemas/ErrorResponse");
+                    // el ejemplo debe corresponder al código (antes los 401/403 mostraban un 404)
+                    assertThat(r.getValue().at("/content/application~1json/example/status").asInt())
+                            .as("ejemplo del %s en %s", r.getKey(), op.clave())
+                            .isEqualTo(Integer.parseInt(r.getKey()));
                 }
             });
         }

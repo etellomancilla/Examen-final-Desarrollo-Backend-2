@@ -18,8 +18,11 @@ import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springdoc.core.customizers.OperationCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Configuración general del contrato OpenAPI.
@@ -87,10 +90,27 @@ public class OpenApiConfig {
             respuestas.forEach((codigo, respuesta) -> {
                 if (codigo.startsWith("4") || codigo.startsWith("5")) {
                     respuesta.setContent(new Content().addMediaType("application/json",
-                            new MediaType().schema(new Schema<>().$ref("#/components/schemas/" + ESQUEMA_ERROR))));
+                            new MediaType()
+                                    .schema(new Schema<>().$ref("#/components/schemas/" + ESQUEMA_ERROR))
+                                    .example(ejemploDeError(codigo, respuesta.getDescription()))));
                 }
             });
             return operation;
         };
+    }
+
+    /**
+     * Ejemplo propio para cada código de error. Sin esto, todas las respuestas de error mostraban el ejemplo
+     * del esquema ErrorResponse (un 404), incluso en las respuestas 401 y 403.
+     */
+    static Map<String, Object> ejemploDeError(String codigo, String descripcion) {
+        int status = Integer.parseInt(codigo);
+        HttpStatus httpStatus = HttpStatus.resolve(status);
+        Map<String, Object> ejemplo = new LinkedHashMap<>();
+        ejemplo.put("timestamp", "2026-12-20T10:31:02.123");
+        ejemplo.put("status", status);
+        ejemplo.put("error", httpStatus != null ? httpStatus.getReasonPhrase() : "Error");
+        ejemplo.put("mensaje", descripcion);
+        return ejemplo;
     }
 }
