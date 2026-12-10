@@ -1,5 +1,8 @@
 package com.petsalud.backendpetsalud.entity;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+import org.springframework.hateoas.server.core.Relation;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -13,6 +16,8 @@ import java.util.List;
 import java.util.Objects;
 
 @Entity
+@Relation(itemRelation = "venta", collectionRelation = "ventas")
+@Schema(description = "Venta de productos a un cliente")
 @Table(name = "ventas")
 @Data
 @Builder
@@ -20,17 +25,22 @@ import java.util.Objects;
 @AllArgsConstructor
 public class Venta {
 
+    @Schema(description = "Identificador de la venta", example = "50", accessMode = Schema.AccessMode.READ_ONLY)
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Schema(type = "string", description = "Fecha de la venta", example = "2026-12-20T12:00:00", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime fecha;
 
+    @Schema(description = "Total de la venta en pesos", example = "20980", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal total;
 
+    @Schema(description = "Puntos de recompensa obtenidos (1 por cada $1.000)", example = "20", accessMode = Schema.AccessMode.READ_ONLY)
     private Integer puntosGanados;
 
     // Relaciones
+    @Schema(description = "Cliente que realizó la compra", accessMode = Schema.AccessMode.READ_ONLY)
     @ManyToOne
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
@@ -42,6 +52,7 @@ public class Venta {
             joinColumns = @JoinColumn(name = "venta_id"),
             inverseJoinColumns = @JoinColumn(name = "producto_id")
     )
+    @Schema(description = "Productos vendidos (una entrada por unidad)", accessMode = Schema.AccessMode.READ_ONLY)
     @Builder.Default
     private List<Producto> productos = new ArrayList<>();
 

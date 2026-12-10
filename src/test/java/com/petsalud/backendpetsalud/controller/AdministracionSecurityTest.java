@@ -69,12 +69,12 @@ class AdministracionSecurityTest extends SeguridadWebTestBase {
             when(usuarioService.crearUsuarioConRol(any(Usuario.class))).thenReturn(vet);
             when(usuarioService.actualizarUsuario(eq(10L), any(Usuario.class))).thenReturn(vet);
 
-            mockMvc.perform(get("/api/usuarios")).andExpect(status().isOk()).andExpect(jsonPath("$[0].password").doesNotExist());
+            mockMvc.perform(get("/api/usuarios")).andExpect(status().isOk()).andExpect(jsonPath("$._embedded.usuarios[0].password").doesNotExist());
             mockMvc.perform(get("/api/usuarios/10")).andExpect(status().isOk());
             mockMvc.perform(get("/api/usuarios/11")).andExpect(status().isNotFound());
             mockMvc.perform(post("/api/usuarios").contentType(MediaType.APPLICATION_JSON)
                             .content("{\"email\":\"vet@petsalud.cl\",\"password\":\"ClaveVet2024\",\"rol\":\"VETERINARIO\"}"))
-                    .andExpect(status().isOk()).andExpect(jsonPath("$.rol").value("VETERINARIO"));
+                    .andExpect(status().isCreated()).andExpect(jsonPath("$.rol").value("VETERINARIO"));
             mockMvc.perform(put("/api/usuarios/10").contentType(MediaType.APPLICATION_JSON).content("{\"nombre\":\"X\"}"))
                     .andExpect(status().isOk());
             mockMvc.perform(delete("/api/usuarios/10")).andExpect(status().isNoContent());
@@ -93,7 +93,9 @@ class AdministracionSecurityTest extends SeguridadWebTestBase {
             when(productoService.obtenerProductoPorId(1L)).thenReturn(Optional.of(DatosPrueba.producto(1L, "Pipeta", "9990", 3)));
             when(productoService.obtenerProductoPorId(2L)).thenReturn(Optional.empty());
 
-            mockMvc.perform(get("/api/productos")).andExpect(status().isOk());
+            mockMvc.perform(get("/api/productos")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$._embedded.productos[0]._links.misma-categoria").exists())
+                    .andExpect(jsonPath("$._links.stock-bajo").doesNotExist()); // la alerta de inventario es solo para ADMIN
             mockMvc.perform(get("/api/productos/categoria").param("categoria", "Alimentos")).andExpect(status().isOk());
             mockMvc.perform(get("/api/productos/1")).andExpect(status().isOk());
             mockMvc.perform(get("/api/productos/2")).andExpect(status().isNotFound());
@@ -105,19 +107,23 @@ class AdministracionSecurityTest extends SeguridadWebTestBase {
 
         @Test
         @WithMockUser(authorities = "ADMIN")
-        @DisplayName("ADMIN gestiona inventario y recibe alertas de stock bajo -> 2xx")
+        @DisplayName("ADMIN gestiona inventario y recibe el enlace y la alerta de stock bajo -> 2xx")
         void admin() throws Exception {
             Producto p = DatosPrueba.producto(1L, "Pipeta", "9990", 3);
             when(productoService.agregarProducto(any(Producto.class))).thenReturn(p);
             when(productoService.actualizarProducto(eq(1L), any(Producto.class))).thenReturn(p);
             when(productoService.listarProductosConStockBajo(5)).thenReturn(List.of(p));
+            when(productoService.listarProductos()).thenReturn(List.of(p));
+
+            mockMvc.perform(get("/api/productos")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$._links.stock-bajo.href").value("http://localhost/api/productos/stock-bajo?cantidad=5"));
 
             mockMvc.perform(post("/api/productos").contentType(MediaType.APPLICATION_JSON).content("{\"nombre\":\"Pipeta\"}"))
-                    .andExpect(status().isOk());
+                    .andExpect(status().isCreated());
             mockMvc.perform(put("/api/productos/1").contentType(MediaType.APPLICATION_JSON).content("{\"nombre\":\"Pipeta\"}"))
                     .andExpect(status().isOk());
             mockMvc.perform(get("/api/productos/stock-bajo").param("cantidad", "5"))
-                    .andExpect(status().isOk()).andExpect(jsonPath("$[0].stock").value(3));
+                    .andExpect(status().isOk()).andExpect(jsonPath("$._embedded.productos[0].stock").value(3));
             mockMvc.perform(delete("/api/productos/1")).andExpect(status().isNoContent());
             mockMvc.perform(get("/api/productos/stock-bajo")).andExpect(status().isBadRequest()); // falta parámetro
         }
@@ -132,7 +138,7 @@ class AdministracionSecurityTest extends SeguridadWebTestBase {
         void cliente() throws Exception {
             when(notificacionService.listarNotificacionesPorUsuario(1L)).thenReturn(List.of());
             when(notificacionService.listarNotificacionesNoLeidas(1L)).thenReturn(List.of());
-            when(notificacionService.obtenerNotificacionPorId(1L)).thenReturn(Optional.of(new Notificacion()));
+            when(notificacionService.obtenerNotificacionPorId(1L)).thenReturn(Optional.of(Notificacion.builder().id(1L).leida(false).build()));
             when(recompensaService.listarRecompensasPorUsuario(1L)).thenReturn(List.of());
             when(recompensaService.obtenerRecompensaPorId(1L)).thenReturn(Optional.empty());
 
@@ -156,13 +162,13 @@ class AdministracionSecurityTest extends SeguridadWebTestBase {
         @WithMockUser(authorities = "ADMIN")
         @DisplayName("ADMIN envía notificaciones, asigna y elimina recompensas -> 2xx")
         void admin() throws Exception {
-            when(notificacionService.enviarNotificacion(eq(1L), any(Notificacion.class))).thenReturn(new Notificacion());
-            when(recompensaService.agregarRecompensa(eq(1L), any(Recompensa.class))).thenReturn(new Recompensa());
+            when(notificacionService.enviarNotificacion(eq(1L), any(Notificacion.class))).thenReturn(Notificacion.builder().id(1L).leida(false).build());
+            when(recompensaService.agregarRecompensa(eq(1L), any(Recompensa.class))).thenReturn(Recompensa.builder().id(1L).puntos(100).build());
 
             mockMvc.perform(post("/api/notificaciones/usuario/1").contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"mensaje\":\"Promo vacunas\",\"tipo\":\"Promoción\"}")).andExpect(status().isOk());
+                    .content("{\"mensaje\":\"Promo vacunas\",\"tipo\":\"Promoción\"}")).andExpect(status().isCreated());
             mockMvc.perform(post("/api/recompensas/usuario/1").contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"puntos\":100}")).andExpect(status().isOk());
+                    .content("{\"puntos\":100}")).andExpect(status().isCreated());
             mockMvc.perform(delete("/api/notificaciones/1")).andExpect(status().isNoContent());
             mockMvc.perform(delete("/api/recompensas/1")).andExpect(status().isNoContent());
         }

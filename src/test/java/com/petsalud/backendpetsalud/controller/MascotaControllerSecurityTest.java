@@ -36,13 +36,13 @@ class MascotaControllerSecurityTest extends SeguridadWebTestBase {
 
     @Test
     @WithMockUser(username = DatosPrueba.EMAIL_CLIENTE, authorities = "CLIENTE")
-    @DisplayName("CLIENTE registra una mascota a su nombre -> 200")
+    @DisplayName("CLIENTE registra una mascota a su nombre -> 201")
     void clienteRegistraPropia() throws Exception {
         when(mascotaService.registrarMascota(any(Mascota.class), eq(1L)))
                 .thenReturn(DatosPrueba.mascota(5L, DatosPrueba.cliente()));
 
         mockMvc.perform(post("/api/mascotas/propietario/1").contentType(MediaType.APPLICATION_JSON).content(cuerpo))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.propietario.email").value(DatosPrueba.EMAIL_CLIENTE))
                 .andExpect(jsonPath("$.propietario.password").doesNotExist());
     }
@@ -66,7 +66,7 @@ class MascotaControllerSecurityTest extends SeguridadWebTestBase {
         when(mascotaService.obtenerMascotaPorId(5L)).thenReturn(Optional.of(m));
         when(mascotaService.actualizarMascota(eq(5L), any(Mascota.class))).thenReturn(m);
 
-        mockMvc.perform(get("/api/mascotas/propietario/1")).andExpect(status().isOk()).andExpect(jsonPath("$[0].nombre").value("Firulais"));
+        mockMvc.perform(get("/api/mascotas/propietario/1")).andExpect(status().isOk()).andExpect(jsonPath("$._embedded.mascotas[0].nombre").value("Firulais"));
         mockMvc.perform(get("/api/mascotas/5")).andExpect(status().isOk());
         mockMvc.perform(put("/api/mascotas/5").contentType(MediaType.APPLICATION_JSON).content(cuerpo)).andExpect(status().isOk());
     }

@@ -35,18 +35,19 @@ class VentaControllerSecurityTest extends SeguridadWebTestBase {
     @Test
     @DisplayName("Sin autenticación -> 401")
     void anonimo() throws Exception {
-        mockMvc.perform(post("/api/ventas").param("usuarioId", "1").contentType(MediaType.APPLICATION_JSON).content("[1]"))
+        mockMvc.perform(post("/api/ventas").contentType(MediaType.APPLICATION_JSON).content("{\"usuarioId\":1,\"productosIds\":[1]}"))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     @WithMockUser(username = DatosPrueba.EMAIL_CLIENTE, authorities = "CLIENTE")
-    @DisplayName("CLIENTE compra a su nombre -> 200 con total y puntos")
+    @DisplayName("CLIENTE compra a su nombre -> 201 con total, puntos y enlace a cada producto")
     void clienteCompra() throws Exception {
         when(ventaService.realizarVenta(eq(1L), anyList())).thenReturn(venta());
 
-        mockMvc.perform(post("/api/ventas").param("usuarioId", "1").contentType(MediaType.APPLICATION_JSON).content("[1]"))
-                .andExpect(status().isOk())
+        mockMvc.perform(post("/api/ventas").contentType(MediaType.APPLICATION_JSON).content("{\"usuarioId\":1,\"productosIds\":[1]}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$._links.producto.href").value("http://localhost/api/productos/1"))
                 .andExpect(jsonPath("$.total").value(15990))
                 .andExpect(jsonPath("$.puntosGanados").value(15))
                 .andExpect(jsonPath("$.productos[0].nombre").value("Alimento"));
@@ -56,7 +57,7 @@ class VentaControllerSecurityTest extends SeguridadWebTestBase {
     @WithMockUser(username = DatosPrueba.EMAIL_CLIENTE, authorities = "CLIENTE")
     @DisplayName("CLIENTE intenta comprar o ver ventas a nombre de OTRO cliente -> 403")
     void clienteAjeno() throws Exception {
-        mockMvc.perform(post("/api/ventas").param("usuarioId", "2").contentType(MediaType.APPLICATION_JSON).content("[1]"))
+        mockMvc.perform(post("/api/ventas").contentType(MediaType.APPLICATION_JSON).content("{\"usuarioId\":2,\"productosIds\":[1]}"))
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/api/ventas/usuario/2")).andExpect(status().isForbidden());
         verifyNoInteractions(ventaService);
@@ -70,8 +71,8 @@ class VentaControllerSecurityTest extends SeguridadWebTestBase {
         when(ventaService.realizarVenta(eq(1L), anyList()))
                 .thenThrow(new IllegalStateException("El producto Collar no tiene stock suficiente"));
 
-        mockMvc.perform(get("/api/ventas/usuario/1")).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
-        mockMvc.perform(post("/api/ventas").param("usuarioId", "1").contentType(MediaType.APPLICATION_JSON).content("[2]"))
+        mockMvc.perform(get("/api/ventas/usuario/1")).andExpect(status().isOk()).andExpect(jsonPath("$._embedded.ventas.length()").value(1));
+        mockMvc.perform(post("/api/ventas").contentType(MediaType.APPLICATION_JSON).content("{\"usuarioId\":1,\"productosIds\":[2]}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.mensaje").value("El producto Collar no tiene stock suficiente"));
     }
@@ -80,7 +81,7 @@ class VentaControllerSecurityTest extends SeguridadWebTestBase {
     @WithMockUser(authorities = "VETERINARIO")
     @DisplayName("VETERINARIO no registra ventas -> 403")
     void veterinarioNoVende() throws Exception {
-        mockMvc.perform(post("/api/ventas").param("usuarioId", "1").contentType(MediaType.APPLICATION_JSON).content("[1]"))
+        mockMvc.perform(post("/api/ventas").contentType(MediaType.APPLICATION_JSON).content("{\"usuarioId\":1,\"productosIds\":[1]}"))
                 .andExpect(status().isForbidden());
     }
 

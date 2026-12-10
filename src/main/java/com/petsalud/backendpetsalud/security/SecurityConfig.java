@@ -49,6 +49,10 @@ public class SecurityConfig {
                         // ---- Público ----
                         .requestMatchers(HttpMethod.POST, "/api/usuarios/registro", "/api/auth/login").permitAll()
                         .requestMatchers("/error").permitAll()
+                        // Documentación OpenAPI pública: el contrato no expone datos, solo describe la API
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
+                        // Punto de entrada HATEOAS: público, los enlaces se filtran según el rol
+                        .requestMatchers(HttpMethod.GET, "/api").permitAll()
 
                         // ---- Usuarios: solo administración ----
                         .requestMatchers("/api/usuarios/**").hasAuthority(ADMIN)
@@ -58,6 +62,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/expedientes/**").hasAnyAuthority(VETERINARIO, ADMIN)
 
                         // ---- Citas ----
+                        .requestMatchers(HttpMethod.GET, "/api/citas").hasAnyAuthority(VETERINARIO, ADMIN)
                         .requestMatchers(HttpMethod.POST, "/api/citas").hasAnyAuthority(CLIENTE, ADMIN)
                         .requestMatchers(HttpMethod.PUT, "/api/citas/*/estado").hasAnyAuthority(VETERINARIO, ADMIN)
                         .requestMatchers(HttpMethod.GET, "/api/citas/veterinario/**", "/api/citas/entre-fechas")
@@ -65,6 +70,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/citas/**").authenticated()
 
                         // ---- Mascotas ----
+                        .requestMatchers(HttpMethod.GET, "/api/mascotas").hasAnyAuthority(VETERINARIO, ADMIN)
                         .requestMatchers(HttpMethod.DELETE, "/api/mascotas/**").hasAuthority(ADMIN)
                         .requestMatchers(HttpMethod.POST, "/api/mascotas/**").hasAnyAuthority(CLIENTE, ADMIN)
                         .requestMatchers(HttpMethod.PUT, "/api/mascotas/**").hasAnyAuthority(CLIENTE, ADMIN)
@@ -81,6 +87,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/ventas/**").authenticated()
 
                         // ---- Notificaciones y recompensas: las emite/elimina la clínica ----
+                        .requestMatchers(HttpMethod.GET, "/api/recompensas").hasAuthority(ADMIN)
+                        .requestMatchers(HttpMethod.POST, "/api/recompensas/usuario/*/canje").hasAnyAuthority(CLIENTE, ADMIN)
                         .requestMatchers(HttpMethod.POST, "/api/notificaciones/**", "/api/recompensas/**").hasAuthority(ADMIN)
                         .requestMatchers(HttpMethod.DELETE, "/api/notificaciones/**", "/api/recompensas/**").hasAuthority(ADMIN)
                         .requestMatchers("/api/notificaciones/**", "/api/recompensas/**").authenticated()

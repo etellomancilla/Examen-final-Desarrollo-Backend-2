@@ -8,6 +8,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
@@ -33,8 +34,8 @@ class CitaControllerSecurityTest extends SeguridadWebTestBase {
     }
 
     private MockHttpServletRequestBuilder agendar() {
-        return post("/api/citas").param("mascotaId", "1").param("veterinarioId", "10")
-                .param("fechaHora", fecha).param("motivo", "Vacuna");
+        return post("/api/citas").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"mascotaId\":1,\"veterinarioId\":10,\"fechaHora\":\"" + fecha + "\",\"motivo\":\"Vacuna\"}");
     }
 
     @Test
@@ -47,11 +48,13 @@ class CitaControllerSecurityTest extends SeguridadWebTestBase {
 
     @Test
     @WithMockUser(username = DatosPrueba.EMAIL_CLIENTE, authorities = "CLIENTE")
-    @DisplayName("CLIENTE agenda una cita -> 200 (y POST funciona sin token CSRF)")
+    @DisplayName("CLIENTE agenda una cita -> 201 con Location y enlaces HATEOAS (POST sin token CSRF)")
     void clienteAgenda() throws Exception {
         when(citaService.agendarCita(eq(1L), eq(10L), any(LocalDateTime.class), eq("Vacuna"))).thenReturn(cita());
         mockMvc.perform(agendar())
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "http://localhost/api/citas/1"))
+                .andExpect(jsonPath("$._links.self.href").value("http://localhost/api/citas/1"))
                 .andExpect(jsonPath("$.estado").value("AGENDADA"))
                 .andExpect(jsonPath("$.veterinario.password").doesNotExist());
     }
@@ -111,7 +114,7 @@ class CitaControllerSecurityTest extends SeguridadWebTestBase {
         when(citaService.listarCitasPorVeterinario(10L)).thenReturn(List.of(cita()));
         when(citaService.listarCitasEntreFechas(any(), any())).thenReturn(List.of(cita()));
 
-        mockMvc.perform(get("/api/citas/veterinario/10")).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
+        mockMvc.perform(get("/api/citas/veterinario/10")).andExpect(status().isOk()).andExpect(jsonPath("$._embedded.citas.length()").value(1));
         mockMvc.perform(get("/api/citas/entre-fechas").param("inicio", fecha).param("fin", fecha)).andExpect(status().isOk());
     }
 
@@ -144,8 +147,8 @@ class CitaControllerSecurityTest extends SeguridadWebTestBase {
         mockMvc.perform(agendar())
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.mensaje").value("El veterinario ya tiene una cita agendada en ese horario"));
-        mockMvc.perform(post("/api/citas").param("mascotaId", "1").param("veterinarioId", "10")
-                        .param("fechaHora", "mañana").param("motivo", "x"))
+        mockMvc.perform(post("/api/citas").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"mascotaId\":1,\"veterinarioId\":10,\"fechaHora\":\"mañana\",\"motivo\":\"x\"}"))
                 .andExpect(status().isBadRequest());
     }
 }

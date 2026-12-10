@@ -8,6 +8,7 @@ import java.util.Optional;
 public interface MascotaService {
     Mascota registrarMascota(Mascota mascota, Long propietarioId);
     Optional<Mascota> obtenerMascotaPorId(Long id);
+    List<Mascota> listarTodas();
     Mascota actualizarMascota(Long id, Mascota mascotaActualizada);
     void eliminarMascota(Long id);
     List<Mascota> listarMascotasPorPropietario(Long propietarioId);

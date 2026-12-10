@@ -1,6 +1,7 @@
 package com.petsalud.backendpetsalud.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.petsalud.backendpetsalud.dto.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
@@ -15,8 +16,6 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 /**
  * Respuestas JSON uniformes para 401 (no autenticado) y 403 (sin permiso),
@@ -46,11 +45,7 @@ public class RespuestasSeguridadJson implements AuthenticationEntryPoint, Access
     }
 
     private void escribir(HttpServletResponse response, HttpStatus status, String mensaje) throws IOException {
-        Map<String, Object> cuerpo = new LinkedHashMap<>();
-        cuerpo.put("timestamp", LocalDateTime.now().toString());
-        cuerpo.put("status", status.value());
-        cuerpo.put("error", status.getReasonPhrase());
-        cuerpo.put("mensaje", mensaje);
+        ErrorResponse cuerpo = new ErrorResponse(LocalDateTime.now().toString(), status.value(), status.getReasonPhrase(), mensaje);
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());

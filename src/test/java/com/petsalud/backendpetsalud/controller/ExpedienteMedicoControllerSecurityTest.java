@@ -37,8 +37,8 @@ class ExpedienteMedicoControllerSecurityTest extends SeguridadWebTestBase {
     void clienteBloqueado() throws Exception {
         mockMvc.perform(get("/api/expedientes/mascota/1")).andExpect(status().isForbidden());
         mockMvc.perform(get("/api/expedientes/1")).andExpect(status().isForbidden());
-        mockMvc.perform(post("/api/expedientes").param("mascotaId", "1").param("veterinarioId", "10")
-                .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/expedientes")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"mascotaId\":1,\"veterinarioId\":10}")).andExpect(status().isForbidden());
         verifyNoInteractions(expedienteService);
     }
 
@@ -52,28 +52,28 @@ class ExpedienteMedicoControllerSecurityTest extends SeguridadWebTestBase {
 
         mockMvc.perform(get("/api/expedientes/mascota/1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].diagnostico").value("Gastroenteritis"));
+                .andExpect(jsonPath("$._embedded.expedientes[0].diagnostico").value("Gastroenteritis"));
         mockMvc.perform(get("/api/expedientes/1")).andExpect(status().isOk());
         mockMvc.perform(get("/api/expedientes/2")).andExpect(status().isNotFound());
     }
 
     @Test
     @WithMockUser(authorities = "VETERINARIO")
-    @DisplayName("VETERINARIO registra un diagnóstico -> 200; registro incompleto -> 400")
+    @DisplayName("VETERINARIO registra un diagnóstico -> 201; registro incompleto -> 400")
     void veterinarioRegistra() throws Exception {
         when(expedienteService.agregarRegistro(eq(1L), eq(10L), any(ExpedienteMedico.class)))
                 .thenReturn(DatosPrueba.expedienteCompleto());
 
-        mockMvc.perform(post("/api/expedientes").param("mascotaId", "1").param("veterinarioId", "10")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(DatosPrueba.expedienteCompleto())))
-                .andExpect(status().isOk())
+        mockMvc.perform(post("/api/expedientes").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"mascotaId\":1,\"veterinarioId\":10,\"descripcion\":\"Consulta\",\"diagnostico\":\"Otitis\",\"tratamiento\":\"Gotas\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(header().exists("Location"))
                 .andExpect(jsonPath("$.tratamiento").exists());
 
         when(expedienteService.agregarRegistro(eq(1L), eq(11L), any(ExpedienteMedico.class)))
                 .thenThrow(new IllegalArgumentException("El registro médico debe incluir descripción, diagnóstico y tratamiento"));
-        mockMvc.perform(post("/api/expedientes").param("mascotaId", "1").param("veterinarioId", "11")
-                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+        mockMvc.perform(post("/api/expedientes").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"mascotaId\":1,\"veterinarioId\":11}"))
                 .andExpect(status().isBadRequest());
     }
 

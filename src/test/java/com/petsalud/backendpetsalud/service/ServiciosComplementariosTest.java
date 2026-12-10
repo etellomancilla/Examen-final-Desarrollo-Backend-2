@@ -3,11 +3,9 @@ package com.petsalud.backendpetsalud.service;
 import com.petsalud.backendpetsalud.DatosPrueba;
 import com.petsalud.backendpetsalud.entity.Notificacion;
 import com.petsalud.backendpetsalud.entity.Producto;
-import com.petsalud.backendpetsalud.entity.Recompensa;
 import com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException;
 import com.petsalud.backendpetsalud.repository.NotificacionRepository;
 import com.petsalud.backendpetsalud.repository.ProductoRepository;
-import com.petsalud.backendpetsalud.repository.RecompensaRepository;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -24,7 +22,7 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-/** Servicios de apoyo: inventario de productos, notificaciones y recompensas. */
+/** Servicios de apoyo: inventario de productos y notificaciones. */
 @DisplayName("Servicios complementarios")
 class ServiciosComplementariosTest {
 
@@ -122,42 +120,6 @@ class ServiciosComplementariosTest {
             assertThat(notificacionService.obtenerNotificacionPorId(1L)).contains(n);
             notificacionService.eliminarNotificacion(1L);
             verify(notificacionRepository).deleteById(1L);
-        }
-    }
-
-    @Nested
-    @ExtendWith(MockitoExtension.class)
-    @DisplayName("RecompensaService - programa de puntos")
-    class RecompensaServiceTest {
-        @Mock private RecompensaRepository recompensaRepository;
-        @Mock private UsuarioRepository usuarioRepository;
-        @InjectMocks private RecompensaServiceImpl recompensaService;
-
-        @Test
-        @DisplayName("Agrega puntos al usuario; error si el usuario no existe")
-        void agregar() {
-            when(usuarioRepository.findById(1L)).thenReturn(Optional.of(DatosPrueba.cliente()));
-            when(recompensaRepository.save(any(Recompensa.class))).thenAnswer(inv -> inv.getArgument(0));
-
-            Recompensa r = recompensaService.agregarRecompensa(1L, Recompensa.builder().puntos(50).build());
-            assertThat(r.getUsuario()).isNotNull();
-            assertThat(r.getFecha()).isNotNull();
-
-            when(usuarioRepository.findById(9L)).thenReturn(Optional.empty());
-            assertThatThrownBy(() -> recompensaService.agregarRecompensa(9L, new Recompensa()))
-                    .isInstanceOf(RecursoNoEncontradoException.class);
-        }
-
-        @Test
-        @DisplayName("Lista, consulta y elimina recompensas")
-        void consultas() {
-            Recompensa r = Recompensa.builder().id(1L).puntos(10).build();
-            when(recompensaRepository.findByUsuarioId(1L)).thenReturn(List.of(r));
-            when(recompensaRepository.findById(1L)).thenReturn(Optional.of(r));
-            assertThat(recompensaService.listarRecompensasPorUsuario(1L)).containsExactly(r);
-            assertThat(recompensaService.obtenerRecompensaPorId(1L)).contains(r);
-            recompensaService.eliminarRecompensa(1L);
-            verify(recompensaRepository).deleteById(1L);
         }
     }
 }

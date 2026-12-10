@@ -34,6 +34,11 @@ public class MascotaServiceImpl implements MascotaService {
     }
 
     @Override
+    public List<Mascota> listarTodas() {
+        return mascotaRepository.findAll();
+    }
+
+    @Override
     public Optional<Mascota> obtenerMascotaPorId(Long id) {
         return mascotaRepository.findById(id);
     }

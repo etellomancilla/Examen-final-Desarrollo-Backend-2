@@ -66,6 +66,11 @@ public class CitaServiceImpl implements CitaService {
     }
 
     @Override
+    public List<Cita> listarTodas() {
+        return citaRepository.findAll();
+    }
+
+    @Override
     public Optional<Cita> obtenerCitaPorId(Long id) {
         return citaRepository.findById(id);
     }

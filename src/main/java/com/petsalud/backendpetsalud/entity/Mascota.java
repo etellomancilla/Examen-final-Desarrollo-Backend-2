@@ -1,5 +1,8 @@
 package com.petsalud.backendpetsalud.entity;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+import org.springframework.hateoas.server.core.Relation;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
@@ -10,6 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
+@Relation(itemRelation = "mascota", collectionRelation = "mascotas")
+@Schema(description = "Perfil de una mascota")
 @Table(name = "mascotas")
 @Data
 @Builder
@@ -17,21 +22,28 @@ import java.util.List;
 @AllArgsConstructor
 public class Mascota {
 
+    @Schema(description = "Identificador de la mascota", example = "3", accessMode = Schema.AccessMode.READ_ONLY)
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Schema(description = "Nombre", example = "Firulais")
     private String nombre;
 
+    @Schema(description = "Especie", example = "Perro")
     private String especie;
 
+    @Schema(description = "Raza", example = "Quiltro")
     private String raza;
 
+    @Schema(description = "Fecha de nacimiento", example = "2022-05-10")
     private LocalDate fechaNacimiento;
 
+    @Schema(description = "Sexo (M/H)", example = "M")
     private String sexo;
 
     // Relaciones
+    @Schema(description = "Dueño de la mascota", accessMode = Schema.AccessMode.READ_ONLY)
     @ManyToOne
     @JoinColumn(name = "usuario_id")
     private Usuario propietario;

@@ -2,6 +2,7 @@ package com.petsalud.backendpetsalud.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.petsalud.backendpetsalud.DatosPrueba;
+import com.petsalud.backendpetsalud.hateoas.*;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
 import com.petsalud.backendpetsalud.security.ControlAccesoPropietario;
 import com.petsalud.backendpetsalud.security.JwtService;
@@ -24,7 +25,11 @@ import static org.mockito.Mockito.lenient;
  * y simula solo la capa de datos, para validar 401 / 403 / 2xx por rol.
  */
 @Import({SecurityConfig.class, UsuarioDetailsService.class, ControlAccesoPropietario.class,
-        JwtService.class, RespuestasSeguridadJson.class})
+        JwtService.class, RespuestasSeguridadJson.class,
+        // Ensambladores HATEOAS: construyen los enlaces de cada respuesta
+        CitaModelAssembler.class, ExpedienteMedicoModelAssembler.class, MascotaModelAssembler.class,
+        ProductoModelAssembler.class, VentaModelAssembler.class, RecompensaModelAssembler.class,
+        NotificacionModelAssembler.class, UsuarioModelAssembler.class})
 abstract class SeguridadWebTestBase {
 
     @Autowired protected MockMvc mockMvc;

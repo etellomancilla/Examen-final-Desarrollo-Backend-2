@@ -56,6 +56,7 @@ public final class DatosPrueba {
 
     public static ExpedienteMedico expedienteCompleto() {
         return ExpedienteMedico.builder()
+                .id(8L)
                 .descripcion("Consulta por vómitos")
                 .diagnostico("Gastroenteritis")
                 .tratamiento("Dieta blanda + metoclopramida 3 días")

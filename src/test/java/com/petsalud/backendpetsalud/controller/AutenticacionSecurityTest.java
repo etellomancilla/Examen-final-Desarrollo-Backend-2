@@ -254,7 +254,7 @@ class AutenticacionSecurityTest extends SeguridadWebTestBase {
 
             mockMvc.perform(get("/api/expedientes/mascota/1").header(HttpHeaders.AUTHORIZATION, bearer(token)))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$[0].diagnostico").value("Gastroenteritis"));
+                    .andExpect(jsonPath("$._embedded.expedientes[0].diagnostico").value("Gastroenteritis"));
         }
 
         @Test
@@ -284,7 +284,7 @@ class AutenticacionSecurityTest extends SeguridadWebTestBase {
             mockMvc.perform(post("/api/usuarios/registro").contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(Map.of(
                                     "email", "nueva@petsalud.cl", "password", "ClaveSegura1", "rol", "ADMIN"))))
-                    .andExpect(status().isOk())
+                    .andExpect(status().isCreated())
                     .andExpect(jsonPath("$.rol").value("CLIENTE"))
                     .andExpect(jsonPath("$.password").doesNotExist());
         }
