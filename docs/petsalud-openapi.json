@@ -1,0 +1,4503 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "API Clínica Veterinaria PetSalud",
+    "description": "API REST del backend de PetSalud: citas, expedientes médicos, mascotas, productos, ventas, recompensas y notificaciones.\n\n**Autenticación:** obtener un token con `POST /api/auth/login` y enviarlo como `Authorization: Bearer <token>`.\n\n**HATEOAS:** las respuestas usan formato HAL (`application/hal+json`). Cada recurso trae en `_links` las rutas relacionadas y las acciones disponibles según su estado y el rol del usuario. El punto de entrada es `GET /api`.",
+    "contact": {
+      "name": "Equipo PetSalud"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Servidor local"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Expedientes médicos",
+      "description": "Historial clínico de las mascotas. Información sensible: solo VETERINARIO y ADMIN"
+    },
+    {
+      "name": "Usuarios",
+      "description": "Registro público de clientes y administración de usuarios (solo ADMIN)"
+    },
+    {
+      "name": "Inicio",
+      "description": "Punto de entrada de la API con los enlaces a los recursos disponibles"
+    },
+    {
+      "name": "Ventas",
+      "description": "Registro de ventas de productos, con descuento de stock y acumulación de puntos"
+    },
+    {
+      "name": "Citas",
+      "description": "Agendamiento y seguimiento de citas veterinarias (estados: AGENDADA, COMPLETADA, CANCELADA)"
+    },
+    {
+      "name": "Autenticación",
+      "description": "Login con email y contraseña; entrega el token JWT para el resto de la API"
+    },
+    {
+      "name": "Mascotas",
+      "description": "Perfiles de mascotas y su relación con los propietarios"
+    },
+    {
+      "name": "Productos",
+      "description": "Catálogo e inventario (categorías: Medicamentos, Accesorios, Alimentos)"
+    },
+    {
+      "name": "Recompensas",
+      "description": "Programa de puntos: acumulación por compras o bonificaciones, saldo y canje"
+    },
+    {
+      "name": "Notificaciones",
+      "description": "Recordatorios de citas, promociones y eventos para los clientes"
+    }
+  ],
+  "paths": {
+    "/api/usuarios/{id}": {
+      "get": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Obtener un usuario por id",
+        "description": "Solo ADMIN.",
+        "operationId": "obtenerUsuarioPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador del usuario",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 2
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "No existe un usuario con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Usuario encontrado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Actualizar datos de contacto de un usuario",
+        "description": "No modifica email, contraseña ni rol. Solo ADMIN.",
+        "operationId": "actualizarUsuario",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador del usuario",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 2
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Usuario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "No existe un usuario con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Usuario actualizado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Eliminar un usuario",
+        "description": "Solo ADMIN.",
+        "operationId": "eliminarUsuario",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador del usuario",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 2
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "No existe un usuario con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Usuario eliminado"
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/productos/{id}": {
+      "get": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "Obtener un producto por id",
+        "operationId": "obtenerProductoPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador del producto",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "No existe un producto con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Producto encontrado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "Actualizar un producto",
+        "description": "Solo ADMIN.",
+        "operationId": "actualizarProducto",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador del producto",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Producto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "No existe un producto con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Producto actualizado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "Eliminar un producto",
+        "description": "Solo ADMIN.",
+        "operationId": "eliminarProducto",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador del producto",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Producto eliminado"
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificaciones/{id}/leida": {
+      "put": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Marcar una notificación como leída",
+        "operationId": "marcarComoLeida",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador de la notificación",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 4
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Notificación marcada como leída"
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mascotas/{id}": {
+      "get": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Obtener una mascota por id",
+        "description": "Incluye enlaces a sus citas y, para el personal clínico, a su expediente médico.",
+        "operationId": "obtenerMascotaPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador de la mascota",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Mascota encontrada",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe una mascota con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Actualizar el perfil de una mascota",
+        "description": "No cambia el propietario. Solo CLIENTE y ADMIN.",
+        "operationId": "actualizarMascota",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador de la mascota",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Mascota"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Mascota actualizada",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe una mascota con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Eliminar una mascota",
+        "description": "Solo ADMIN.",
+        "operationId": "eliminarMascota",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador de la mascota",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "No existe una mascota con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Mascota eliminada"
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/{id}/estado": {
+      "put": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Cambiar el estado de una cita",
+        "description": "Solo una cita AGENDADA puede pasar a COMPLETADA o CANCELADA. Solo VETERINARIO y ADMIN.",
+        "operationId": "actualizarEstadoCita",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador de la cita",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 15
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "description": "Nuevo estado: COMPLETADA o CANCELADA",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "COMPLETADA"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Estado actualizado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe una cita con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Estado inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "La cita ya está COMPLETADA o CANCELADA",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ventas": {
+      "get": {
+        "tags": [
+          "Ventas"
+        ],
+        "summary": "Listar todas las ventas",
+        "description": "Solo ADMIN.",
+        "operationId": "listarTodasLasVentas",
+        "responses": {
+          "200": {
+            "description": "Colección de ventas con enlaces HATEOAS",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelVenta"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Ventas"
+        ],
+        "summary": "Registrar una venta",
+        "description": "Valida el stock de todos los productos antes de descontar (la venta es atómica), calcula el total y suma 1 punto de recompensa por cada $1.000. Un CLIENTE solo puede comprar a su nombre.",
+        "operationId": "realizarVenta",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VentaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Falta el cliente o la lista de productos está vacía",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El cliente o algún producto no existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Venta registrada; la cabecera Location apunta al nuevo recurso",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelVenta"
+                },
+                "examples": {
+                  "Venta registrada": {
+                    "description": "Venta registrada",
+                    "value": {
+                      "id": 50,
+                      "fecha": "2026-12-20T12:00:00",
+                      "total": 20980,
+                      "puntosGanados": 20,
+                      "usuario": {
+                        "id": 2,
+                        "email": "ana@mail.cl",
+                        "rol": "CLIENTE"
+                      },
+                      "productos": [
+                        {
+                          "id": 1,
+                          "nombre": "Alimento Premium Adulto 3 kg",
+                          "precio": 15990,
+                          "categoria": "Alimentos"
+                        },
+                        {
+                          "id": 4,
+                          "nombre": "Collar antipulgas",
+                          "precio": 4990,
+                          "categoria": "Accesorios"
+                        }
+                      ],
+                      "_links": {
+                        "self": {
+                          "href": "http://localhost:8080/api/ventas/50"
+                        },
+                        "producto": [
+                          {
+                            "href": "http://localhost:8080/api/productos/1"
+                          },
+                          {
+                            "href": "http://localhost:8080/api/productos/4"
+                          }
+                        ],
+                        "ventas-cliente": {
+                          "href": "http://localhost:8080/api/ventas/usuario/2"
+                        },
+                        "saldo-puntos": {
+                          "href": "http://localhost:8080/api/recompensas/usuario/2/saldo"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Algún producto no tiene stock suficiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usuarios": {
+      "get": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Listar todos los usuarios",
+        "description": "Solo ADMIN.",
+        "operationId": "listarUsuarios",
+        "responses": {
+          "200": {
+            "description": "Colección de usuarios con enlaces HATEOAS",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelUsuario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Crear un usuario con rol",
+        "description": "Permite crear VETERINARIO o ADMIN. Solo ADMIN.",
+        "operationId": "crearUsuario",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Usuario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Datos inválidos o falta el rol",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Usuario creado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usuarios/registro": {
+      "post": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Registrarse como cliente",
+        "description": "Registro público, sin token. Siempre crea un usuario con rol CLIENTE aunque se envíe otro rol. La contraseña se guarda cifrada con BCrypt y nunca se devuelve.",
+        "operationId": "registrarUsuario",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Usuario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Cliente registrado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuario"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Email inválido o ya registrado, o contraseña de menos de 8 caracteres",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/recompensas/usuario/{usuarioId}": {
+      "get": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Listar los movimientos de puntos de un cliente",
+        "description": "Un CLIENTE solo puede ver los suyos.",
+        "operationId": "listarRecompensasPorUsuario",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "description": "Identificador del cliente",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Colección de movimientos del cliente",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Bonificar puntos a un cliente",
+        "description": "Suma puntos de forma manual. Solo ADMIN.",
+        "operationId": "agregarRecompensa",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "description": "Identificador del cliente",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 2
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Recompensa"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Puntos agregados; la cabecera Location apunta al movimiento",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El cliente no existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Los puntos deben ser mayores a 0",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recompensas/usuario/{usuarioId}/canje": {
+      "post": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Canjear puntos",
+        "description": "Descuenta puntos del saldo del cliente. Un CLIENTE solo puede canjear sus propios puntos.",
+        "operationId": "canjearPuntos",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "description": "Identificador del cliente",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 2
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CanjeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "409": {
+            "description": "Saldo de puntos insuficiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El cliente no existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Los puntos deben ser mayores a 0",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Canje registrado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/productos": {
+      "get": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "Listar el catálogo de productos",
+        "description": "Disponible para cualquier usuario autenticado. Para ADMIN incluye el enlace 'stock-bajo'.",
+        "operationId": "listarProductos",
+        "responses": {
+          "200": {
+            "description": "Colección de productos con enlaces HATEOAS",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelProducto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "Agregar un producto",
+        "description": "Solo ADMIN. El nombre no puede repetirse.",
+        "operationId": "agregarProducto",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Producto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Producto creado; la cabecera Location apunta al nuevo recurso",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ya existe un producto con ese nombre",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificaciones/usuario/{usuarioId}": {
+      "get": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Listar las notificaciones de un usuario",
+        "description": "Un CLIENTE solo puede ver las suyas.",
+        "operationId": "listarNotificacionesPorUsuario",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "description": "Identificador del usuario",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Colección de notificaciones",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Enviar una notificación a un usuario",
+        "description": "Solo ADMIN. Se crea como no leída.",
+        "operationId": "enviarNotificacion",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "description": "Identificador del destinatario",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 2
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Notificacion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Notificación enviada",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El usuario no existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mascotas/propietario/{propietarioId}": {
+      "get": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Listar las mascotas de un propietario",
+        "description": "Un CLIENTE solo puede ver sus propias mascotas.",
+        "operationId": "listarMascotasPorPropietario",
+        "parameters": [
+          {
+            "name": "propietarioId",
+            "in": "path",
+            "description": "Identificador del propietario",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Colección de mascotas del propietario",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelMascota"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Registrar una mascota",
+        "description": "Crea la mascota y la asigna al propietario indicado. Un CLIENTE solo puede registrar mascotas a su nombre.",
+        "operationId": "registrarMascota",
+        "parameters": [
+          {
+            "name": "propietarioId",
+            "in": "path",
+            "description": "Identificador del propietario",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 2
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Mascota"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "El propietario no existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Falta el nombre o la especie, o la fecha de nacimiento es futura",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Mascota creada; la cabecera Location apunta al nuevo recurso",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/expedientes": {
+      "get": {
+        "tags": [
+          "Expedientes médicos"
+        ],
+        "summary": "Listar todos los registros médicos",
+        "description": "Solo VETERINARIO y ADMIN.",
+        "operationId": "listarTodos",
+        "responses": {
+          "200": {
+            "description": "Colección de registros con enlaces HATEOAS",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelExpedienteMedico"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Expedientes médicos"
+        ],
+        "summary": "Agregar un registro al expediente",
+        "description": "Registra diagnóstico, tratamiento y descripción de una consulta. El usuario indicado debe tener rol VETERINARIO y los tres campos clínicos son obligatorios. La fecha la asigna el servidor.",
+        "operationId": "agregarRegistro",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpedienteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Registro creado; la cabecera Location apunta al nuevo recurso",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelExpedienteMedico"
+                },
+                "examples": {
+                  "Registro creado": {
+                    "description": "Registro creado",
+                    "value": {
+                      "id": 8,
+                      "fecha": "2026-12-20T11:05:00",
+                      "descripcion": "Consulta por vómitos y decaimiento",
+                      "diagnostico": "Gastroenteritis aguda",
+                      "tratamiento": "Dieta blanda por 3 días y metoclopramida",
+                      "mascota": {
+                        "id": 1,
+                        "nombre": "Firulais",
+                        "especie": "Perro"
+                      },
+                      "veterinario": {
+                        "id": 3,
+                        "email": "vet@petsalud.cl",
+                        "rol": "VETERINARIO"
+                      },
+                      "_links": {
+                        "self": {
+                          "href": "http://localhost:8080/api/expedientes/8"
+                        },
+                        "mascota": {
+                          "href": "http://localhost:8080/api/mascotas/1"
+                        },
+                        "historial-mascota": {
+                          "href": "http://localhost:8080/api/expedientes/mascota/1"
+                        },
+                        "citas-mascota": {
+                          "href": "http://localhost:8080/api/citas/mascota/1"
+                        },
+                        "expedientes": {
+                          "href": "http://localhost:8080/api/expedientes"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan datos clínicos o el usuario no es veterinario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "La mascota o el veterinario no existen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas": {
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Listar todas las citas",
+        "description": "Devuelve todas las citas de la clínica en formato HAL. Solo VETERINARIO y ADMIN.",
+        "operationId": "listarTodas_2",
+        "responses": {
+          "200": {
+            "description": "Colección de citas con enlaces HATEOAS",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                },
+                "examples": {
+                  "Colección de citas": {
+                    "description": "Colección de citas",
+                    "value": {
+                      "_embedded": {
+                        "citas": [
+                          {
+                            "id": 15,
+                            "fechaHora": "2026-12-20T10:30:00",
+                            "estado": "AGENDADA",
+                            "motivo": "Control anual y vacuna antirrábica",
+                            "_links": {
+                              "self": {
+                                "href": "http://localhost:8080/api/citas/15"
+                              },
+                              "mascota": {
+                                "href": "http://localhost:8080/api/mascotas/1"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "_links": {
+                        "self": {
+                          "href": "http://localhost:8080/api/citas"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Agendar una cita",
+        "description": "Crea una cita en estado AGENDADA. La fecha debe ser futura, el usuario indicado debe tener rol VETERINARIO y ese veterinario no puede tener otra cita activa a la misma hora. Solo CLIENTE y ADMIN.",
+        "operationId": "agendarCita",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CitaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "La mascota o el veterinario no existen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Cita creada; la cabecera Location apunta al nuevo recurso",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                },
+                "examples": {
+                  "Cita creada": {
+                    "description": "Cita creada",
+                    "value": {
+                      "id": 15,
+                      "fechaHora": "2026-12-20T10:30:00",
+                      "estado": "AGENDADA",
+                      "motivo": "Control anual y vacuna antirrábica",
+                      "mascota": {
+                        "id": 1,
+                        "nombre": "Firulais",
+                        "especie": "Perro",
+                        "raza": "Quiltro",
+                        "edad": 3
+                      },
+                      "veterinario": {
+                        "id": 3,
+                        "email": "vet@petsalud.cl",
+                        "nombre": "Camila",
+                        "rol": "VETERINARIO"
+                      },
+                      "_links": {
+                        "self": {
+                          "href": "http://localhost:8080/api/citas/15"
+                        },
+                        "mascota": {
+                          "href": "http://localhost:8080/api/mascotas/1"
+                        },
+                        "citas-mascota": {
+                          "href": "http://localhost:8080/api/citas/mascota/1"
+                        },
+                        "expediente-mascota": {
+                          "href": "http://localhost:8080/api/expedientes/mascota/1"
+                        },
+                        "agenda-veterinario": {
+                          "href": "http://localhost:8080/api/citas/veterinario/3"
+                        },
+                        "completar": {
+                          "href": "http://localhost:8080/api/citas/15/estado?estado=COMPLETADA"
+                        },
+                        "cancelar": {
+                          "href": "http://localhost:8080/api/citas/15"
+                        },
+                        "citas": {
+                          "href": "http://localhost:8080/api/citas"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El veterinario ya tiene una cita agendada en ese horario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos: fecha pasada, motivo vacío o el usuario no es veterinario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Iniciar sesión",
+        "description": "Valida email y contraseña (BCrypt) y devuelve un token JWT firmado con HS256 que dura 60 minutos. Ante credenciales incorrectas responde siempre el mismo mensaje, para no revelar qué emails existen.",
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Credenciales inválidas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Falta el email o la contraseña",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Login correcto: token emitido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api": {
+      "get": {
+        "tags": [
+          "Inicio"
+        ],
+        "summary": "Punto de entrada de la API",
+        "description": "Público. Sin token muestra login, registro y documentación; con token agrega los recursos que el rol del usuario puede usar.",
+        "operationId": "raiz",
+        "responses": {
+          "200": {
+            "description": "Enlaces a los recursos disponibles",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepresentationModelObject"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/ventas/{id}": {
+      "get": {
+        "tags": [
+          "Ventas"
+        ],
+        "summary": "Obtener una venta por id",
+        "operationId": "obtenerVentaPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador de la venta",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 50
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Venta encontrada",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelVenta"
+                },
+                "examples": {
+                  "Venta": {
+                    "description": "Venta",
+                    "value": {
+                      "id": 50,
+                      "fecha": "2026-12-20T12:00:00",
+                      "total": 20980,
+                      "puntosGanados": 20,
+                      "usuario": {
+                        "id": 2,
+                        "email": "ana@mail.cl",
+                        "rol": "CLIENTE"
+                      },
+                      "productos": [
+                        {
+                          "id": 1,
+                          "nombre": "Alimento Premium Adulto 3 kg",
+                          "precio": 15990,
+                          "categoria": "Alimentos"
+                        },
+                        {
+                          "id": 4,
+                          "nombre": "Collar antipulgas",
+                          "precio": 4990,
+                          "categoria": "Accesorios"
+                        }
+                      ],
+                      "_links": {
+                        "self": {
+                          "href": "http://localhost:8080/api/ventas/50"
+                        },
+                        "producto": [
+                          {
+                            "href": "http://localhost:8080/api/productos/1"
+                          },
+                          {
+                            "href": "http://localhost:8080/api/productos/4"
+                          }
+                        ],
+                        "ventas-cliente": {
+                          "href": "http://localhost:8080/api/ventas/usuario/2"
+                        },
+                        "saldo-puntos": {
+                          "href": "http://localhost:8080/api/recompensas/usuario/2/saldo"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe una venta con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ventas/usuario/{usuarioId}": {
+      "get": {
+        "tags": [
+          "Ventas"
+        ],
+        "summary": "Listar las compras de un cliente",
+        "description": "Un CLIENTE solo puede ver sus propias compras.",
+        "operationId": "listarVentasPorUsuario",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "description": "Identificador del cliente",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Colección de ventas del cliente",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelVenta"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recompensas": {
+      "get": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Listar todos los movimientos de puntos",
+        "description": "Solo ADMIN.",
+        "operationId": "listarTodas",
+        "responses": {
+          "200": {
+            "description": "Colección de movimientos con enlaces HATEOAS",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recompensas/{id}": {
+      "get": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Obtener un movimiento de puntos por id",
+        "operationId": "obtenerRecompensaPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador del movimiento",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 12
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Movimiento encontrado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe un movimiento con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Eliminar un movimiento de puntos",
+        "description": "Solo ADMIN.",
+        "operationId": "eliminarRecompensa",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador del movimiento",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 12
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "No existe un movimiento con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Movimiento eliminado"
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recompensas/usuario/{usuarioId}/saldo": {
+      "get": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Consultar el saldo de puntos de un cliente",
+        "description": "Devuelve puntos acumulados, canjeados y disponibles. Incluye el enlace 'canjear' si hay saldo.",
+        "operationId": "consultarSaldo",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "description": "Identificador del cliente",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Saldo del cliente",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelSaldoPuntos"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El cliente no existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/productos/stock-bajo": {
+      "get": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "Alerta de reabastecimiento",
+        "description": "Productos con stock menor a la cantidad indicada. Solo ADMIN.",
+        "operationId": "listarProductosConStockBajo",
+        "parameters": [
+          {
+            "name": "cantidad",
+            "in": "query",
+            "description": "Umbral de stock",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 5
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Falta el parámetro 'cantidad'",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Productos que requieren reabastecimiento",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelProducto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/productos/categoria": {
+      "get": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "Listar productos de una categoría",
+        "operationId": "listarProductosPorCategoria",
+        "parameters": [
+          {
+            "name": "categoria",
+            "in": "query",
+            "description": "Categoría",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "Alimentos"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Colección de productos de la categoría",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelProducto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificaciones/{id}": {
+      "get": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Obtener una notificación por id",
+        "operationId": "obtenerNotificacionPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador de la notificación",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 4
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notificación encontrada",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe una notificación con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Eliminar una notificación",
+        "description": "Solo ADMIN.",
+        "operationId": "eliminarNotificacion",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador de la notificación",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 4
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Notificación eliminada"
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificaciones/usuario/{usuarioId}/no-leidas": {
+      "get": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Listar las notificaciones no leídas de un usuario",
+        "description": "Un CLIENTE solo puede ver las suyas.",
+        "operationId": "listarNotificacionesNoLeidas",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "description": "Identificador del usuario",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Colección de notificaciones no leídas",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mascotas": {
+      "get": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Listar todas las mascotas",
+        "description": "Solo VETERINARIO y ADMIN.",
+        "operationId": "listarTodas_1",
+        "responses": {
+          "200": {
+            "description": "Colección de mascotas con enlaces HATEOAS",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelMascota"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/expedientes/{id}": {
+      "get": {
+        "tags": [
+          "Expedientes médicos"
+        ],
+        "summary": "Obtener un registro médico por id",
+        "operationId": "obtenerRegistroPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador del registro",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 8
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "No existe un registro con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Registro encontrado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelExpedienteMedico"
+                },
+                "examples": {
+                  "Registro médico": {
+                    "description": "Registro médico",
+                    "value": {
+                      "id": 8,
+                      "fecha": "2026-12-20T11:05:00",
+                      "descripcion": "Consulta por vómitos y decaimiento",
+                      "diagnostico": "Gastroenteritis aguda",
+                      "tratamiento": "Dieta blanda por 3 días y metoclopramida",
+                      "mascota": {
+                        "id": 1,
+                        "nombre": "Firulais",
+                        "especie": "Perro"
+                      },
+                      "veterinario": {
+                        "id": 3,
+                        "email": "vet@petsalud.cl",
+                        "rol": "VETERINARIO"
+                      },
+                      "_links": {
+                        "self": {
+                          "href": "http://localhost:8080/api/expedientes/8"
+                        },
+                        "mascota": {
+                          "href": "http://localhost:8080/api/mascotas/1"
+                        },
+                        "historial-mascota": {
+                          "href": "http://localhost:8080/api/expedientes/mascota/1"
+                        },
+                        "citas-mascota": {
+                          "href": "http://localhost:8080/api/citas/mascota/1"
+                        },
+                        "expedientes": {
+                          "href": "http://localhost:8080/api/expedientes"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Expedientes médicos"
+        ],
+        "summary": "Eliminar un registro médico",
+        "description": "Solo ADMIN.",
+        "operationId": "eliminarRegistro",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador del registro",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 8
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "No existe un registro con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Registro eliminado"
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/expedientes/mascota/{mascotaId}": {
+      "get": {
+        "tags": [
+          "Expedientes médicos"
+        ],
+        "summary": "Ver el historial clínico de una mascota",
+        "operationId": "listarRegistrosPorMascota",
+        "parameters": [
+          {
+            "name": "mascotaId",
+            "in": "path",
+            "description": "Identificador de la mascota",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Registros de la mascota, del más antiguo al más reciente",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelExpedienteMedico"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/{id}": {
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Obtener una cita por id",
+        "description": "Devuelve la cita con enlaces a su mascota, al expediente de la mascota y a la agenda del veterinario. Mientras está AGENDADA incluye también las acciones 'completar' y 'cancelar'.",
+        "operationId": "obtenerCitaPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador de la cita",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 15
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "No existe una cita con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Cita encontrada",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                },
+                "examples": {
+                  "Cita agendada vista por un veterinario": {
+                    "description": "Cita agendada vista por un veterinario",
+                    "value": {
+                      "id": 15,
+                      "fechaHora": "2026-12-20T10:30:00",
+                      "estado": "AGENDADA",
+                      "motivo": "Control anual y vacuna antirrábica",
+                      "mascota": {
+                        "id": 1,
+                        "nombre": "Firulais",
+                        "especie": "Perro",
+                        "raza": "Quiltro",
+                        "edad": 3
+                      },
+                      "veterinario": {
+                        "id": 3,
+                        "email": "vet@petsalud.cl",
+                        "nombre": "Camila",
+                        "rol": "VETERINARIO"
+                      },
+                      "_links": {
+                        "self": {
+                          "href": "http://localhost:8080/api/citas/15"
+                        },
+                        "mascota": {
+                          "href": "http://localhost:8080/api/mascotas/1"
+                        },
+                        "citas-mascota": {
+                          "href": "http://localhost:8080/api/citas/mascota/1"
+                        },
+                        "expediente-mascota": {
+                          "href": "http://localhost:8080/api/expedientes/mascota/1"
+                        },
+                        "agenda-veterinario": {
+                          "href": "http://localhost:8080/api/citas/veterinario/3"
+                        },
+                        "completar": {
+                          "href": "http://localhost:8080/api/citas/15/estado?estado=COMPLETADA"
+                        },
+                        "cancelar": {
+                          "href": "http://localhost:8080/api/citas/15"
+                        },
+                        "citas": {
+                          "href": "http://localhost:8080/api/citas"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Cancelar una cita",
+        "description": "Marca la cita como CANCELADA. No borra el registro, para conservar el historial.",
+        "operationId": "cancelarCita",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador de la cita",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 15
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "No existe una cita con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Cita cancelada",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "La cita ya estaba COMPLETADA o CANCELADA",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/veterinario/{veterinarioId}": {
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Listar la agenda de un veterinario",
+        "description": "Solo VETERINARIO y ADMIN.",
+        "operationId": "listarCitasPorVeterinario",
+        "parameters": [
+          {
+            "name": "veterinarioId",
+            "in": "path",
+            "description": "Identificador del veterinario",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 3
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Colección de citas del veterinario",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/mascota/{mascotaId}": {
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Listar las citas de una mascota",
+        "operationId": "listarCitasPorMascota",
+        "parameters": [
+          {
+            "name": "mascotaId",
+            "in": "path",
+            "description": "Identificador de la mascota",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Colección de citas de la mascota",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/entre-fechas": {
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Listar citas entre dos fechas",
+        "description": "Solo VETERINARIO y ADMIN.",
+        "operationId": "listarCitasEntreFechas",
+        "parameters": [
+          {
+            "name": "inicio",
+            "in": "query",
+            "description": "Inicio del rango (ISO 8601)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "2026-12-01T00:00:00"
+          },
+          {
+            "name": "fin",
+            "in": "query",
+            "description": "Fin del rango (ISO 8601)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "2026-12-31T23:59:59"
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Fechas mal formadas o 'fin' anterior a 'inicio'",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Colección de citas en el rango",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Ver el usuario autenticado",
+        "description": "Devuelve el email y los roles del dueño del token.",
+        "operationId": "usuarioActual",
+        "responses": {
+          "200": {
+            "description": "Datos del usuario autenticado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Usuario": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identificador del usuario",
+            "format": "int64",
+            "readOnly": true,
+            "example": 2
+          },
+          "email": {
+            "type": "string",
+            "description": "Email, usado como nombre de usuario",
+            "example": "ana@mail.cl"
+          },
+          "password": {
+            "type": "string",
+            "description": "Contraseña (mínimo 8 caracteres). Nunca se devuelve en las respuestas",
+            "writeOnly": true,
+            "example": "ClaveSegura2026"
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Nombre",
+            "example": "Ana"
+          },
+          "apellido": {
+            "type": "string",
+            "description": "Apellido",
+            "example": "Rojas"
+          },
+          "telefono": {
+            "type": "string",
+            "description": "Teléfono",
+            "example": "+56912345678"
+          },
+          "direccion": {
+            "type": "string",
+            "description": "Dirección",
+            "example": "Av. Siempre Viva 742, Santiago"
+          },
+          "rol": {
+            "type": "string",
+            "description": "Rol: CLIENTE, VETERINARIO o ADMIN. En el registro público siempre queda CLIENTE",
+            "example": "CLIENTE",
+            "enum": [
+              "CLIENTE",
+              "VETERINARIO",
+              "ADMIN"
+            ]
+          }
+        },
+        "description": "Usuario del sistema (cliente, veterinario o administrador)"
+      },
+      "EntityModelUsuario": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identificador del usuario",
+            "format": "int64",
+            "readOnly": true,
+            "example": 2
+          },
+          "email": {
+            "type": "string",
+            "description": "Email, usado como nombre de usuario",
+            "example": "ana@mail.cl"
+          },
+          "password": {
+            "type": "string",
+            "description": "Contraseña (mínimo 8 caracteres). Nunca se devuelve en las respuestas",
+            "writeOnly": true,
+            "example": "ClaveSegura2026"
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Nombre",
+            "example": "Ana"
+          },
+          "apellido": {
+            "type": "string",
+            "description": "Apellido",
+            "example": "Rojas"
+          },
+          "telefono": {
+            "type": "string",
+            "description": "Teléfono",
+            "example": "+56912345678"
+          },
+          "direccion": {
+            "type": "string",
+            "description": "Dirección",
+            "example": "Av. Siempre Viva 742, Santiago"
+          },
+          "rol": {
+            "type": "string",
+            "description": "Rol: CLIENTE, VETERINARIO o ADMIN. En el registro público siempre queda CLIENTE",
+            "example": "CLIENTE",
+            "enum": [
+              "CLIENTE",
+              "VETERINARIO",
+              "ADMIN"
+            ]
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "Links": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/Link"
+        }
+      },
+      "Producto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identificador del producto",
+            "format": "int64",
+            "readOnly": true,
+            "example": 1
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Nombre",
+            "example": "Alimento Premium Adulto 3 kg"
+          },
+          "descripcion": {
+            "type": "string",
+            "description": "Descripción",
+            "example": "Alimento seco para perros adultos"
+          },
+          "precio": {
+            "type": "number",
+            "description": "Precio unitario en pesos",
+            "example": 15990
+          },
+          "stock": {
+            "type": "integer",
+            "description": "Unidades disponibles",
+            "format": "int32",
+            "example": 25
+          },
+          "categoria": {
+            "type": "string",
+            "description": "Categoría: Medicamentos, Accesorios o Alimentos",
+            "example": "Alimentos"
+          }
+        },
+        "description": "Producto disponible para la venta"
+      },
+      "EntityModelProducto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identificador del producto",
+            "format": "int64",
+            "readOnly": true,
+            "example": 1
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Nombre",
+            "example": "Alimento Premium Adulto 3 kg"
+          },
+          "descripcion": {
+            "type": "string",
+            "description": "Descripción",
+            "example": "Alimento seco para perros adultos"
+          },
+          "precio": {
+            "type": "number",
+            "description": "Precio unitario en pesos",
+            "example": 15990
+          },
+          "stock": {
+            "type": "integer",
+            "description": "Unidades disponibles",
+            "format": "int32",
+            "example": 25
+          },
+          "categoria": {
+            "type": "string",
+            "description": "Categoría: Medicamentos, Accesorios o Alimentos",
+            "example": "Alimentos"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "Mascota": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identificador de la mascota",
+            "format": "int64",
+            "readOnly": true,
+            "example": 3
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Nombre",
+            "example": "Firulais"
+          },
+          "especie": {
+            "type": "string",
+            "description": "Especie",
+            "example": "Perro"
+          },
+          "raza": {
+            "type": "string",
+            "description": "Raza",
+            "example": "Quiltro"
+          },
+          "fechaNacimiento": {
+            "type": "string",
+            "description": "Fecha de nacimiento",
+            "format": "date",
+            "example": "2022-05-10"
+          },
+          "sexo": {
+            "type": "string",
+            "description": "Sexo (M/H)",
+            "example": "M"
+          },
+          "propietario": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "edad": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Perfil de una mascota"
+      },
+      "EntityModelMascota": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identificador de la mascota",
+            "format": "int64",
+            "readOnly": true,
+            "example": 3
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Nombre",
+            "example": "Firulais"
+          },
+          "especie": {
+            "type": "string",
+            "description": "Especie",
+            "example": "Perro"
+          },
+          "raza": {
+            "type": "string",
+            "description": "Raza",
+            "example": "Quiltro"
+          },
+          "fechaNacimiento": {
+            "type": "string",
+            "description": "Fecha de nacimiento",
+            "format": "date",
+            "example": "2022-05-10"
+          },
+          "sexo": {
+            "type": "string",
+            "description": "Sexo (M/H)",
+            "example": "M"
+          },
+          "propietario": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "edad": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "EntityModelCita": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identificador de la cita",
+            "format": "int64",
+            "readOnly": true,
+            "example": 15
+          },
+          "fechaHora": {
+            "type": "string",
+            "description": "Fecha y hora de la atención (ISO 8601)",
+            "example": "2026-12-20T10:30:00"
+          },
+          "estado": {
+            "type": "string",
+            "description": "Estado actual de la cita",
+            "readOnly": true,
+            "example": "AGENDADA",
+            "enum": [
+              "AGENDADA",
+              "COMPLETADA",
+              "CANCELADA"
+            ]
+          },
+          "motivo": {
+            "type": "string",
+            "description": "Motivo de la consulta",
+            "example": "Control anual y vacuna antirrábica"
+          },
+          "mascota": {
+            "$ref": "#/components/schemas/Mascota"
+          },
+          "veterinario": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "VentaRequest": {
+        "required": [
+          "usuarioId"
+        ],
+        "type": "object",
+        "properties": {
+          "usuarioId": {
+            "type": "integer",
+            "description": "Identificador del cliente que compra",
+            "format": "int64",
+            "example": 2
+          },
+          "productosIds": {
+            "type": "array",
+            "description": "Identificadores de los productos; repetir un id equivale a comprar varias unidades",
+            "example": [
+              1,
+              1,
+              4
+            ],
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        },
+        "description": "Datos para registrar una venta"
+      },
+      "EntityModelVenta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identificador de la venta",
+            "format": "int64",
+            "readOnly": true,
+            "example": 50
+          },
+          "fecha": {
+            "type": "string",
+            "description": "Fecha de la venta",
+            "readOnly": true,
+            "example": "2026-12-20T12:00:00"
+          },
+          "total": {
+            "type": "number",
+            "description": "Total de la venta en pesos",
+            "readOnly": true,
+            "example": 20980
+          },
+          "puntosGanados": {
+            "type": "integer",
+            "description": "Puntos de recompensa obtenidos (1 por cada $1.000)",
+            "format": "int32",
+            "readOnly": true,
+            "example": 20
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "productos": {
+            "type": "array",
+            "description": "Productos vendidos (una entrada por unidad)",
+            "readOnly": true,
+            "items": {
+              "$ref": "#/components/schemas/Producto"
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "Recompensa": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identificador del movimiento",
+            "format": "int64",
+            "readOnly": true,
+            "example": 12
+          },
+          "puntos": {
+            "type": "integer",
+            "description": "Cantidad de puntos (siempre positiva; el tipo indica si suma o resta)",
+            "format": "int32",
+            "example": 100
+          },
+          "tipo": {
+            "type": "string",
+            "description": "ACUMULACION suma puntos al saldo; CANJE los descuenta",
+            "readOnly": true,
+            "example": "ACUMULACION",
+            "enum": [
+              "ACUMULACION",
+              "CANJE"
+            ]
+          },
+          "descripcion": {
+            "type": "string",
+            "description": "Detalle del movimiento",
+            "example": "Bonificación por cumpleaños de la mascota"
+          },
+          "fecha": {
+            "type": "string",
+            "description": "Fecha del movimiento",
+            "readOnly": true,
+            "example": "2026-12-20T12:00:00"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/Usuario"
+          }
+        },
+        "description": "Movimiento de puntos del programa de recompensas"
+      },
+      "EntityModelRecompensa": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identificador del movimiento",
+            "format": "int64",
+            "readOnly": true,
+            "example": 12
+          },
+          "puntos": {
+            "type": "integer",
+            "description": "Cantidad de puntos (siempre positiva; el tipo indica si suma o resta)",
+            "format": "int32",
+            "example": 100
+          },
+          "tipo": {
+            "type": "string",
+            "description": "ACUMULACION suma puntos al saldo; CANJE los descuenta",
+            "readOnly": true,
+            "example": "ACUMULACION",
+            "enum": [
+              "ACUMULACION",
+              "CANJE"
+            ]
+          },
+          "descripcion": {
+            "type": "string",
+            "description": "Detalle del movimiento",
+            "example": "Bonificación por cumpleaños de la mascota"
+          },
+          "fecha": {
+            "type": "string",
+            "description": "Fecha del movimiento",
+            "readOnly": true,
+            "example": "2026-12-20T12:00:00"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CanjeRequest": {
+        "required": [
+          "puntos"
+        ],
+        "type": "object",
+        "properties": {
+          "puntos": {
+            "type": "integer",
+            "description": "Puntos a canjear (deben ser mayores a 0 y no superar el saldo)",
+            "format": "int32",
+            "example": 100
+          },
+          "descripcion": {
+            "type": "string",
+            "description": "Detalle del canje",
+            "example": "Descuento de $5.000 en la próxima consulta"
+          }
+        },
+        "description": "Datos para canjear puntos"
+      },
+      "Notificacion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identificador de la notificación",
+            "format": "int64",
+            "readOnly": true,
+            "example": 4
+          },
+          "mensaje": {
+            "type": "string",
+            "description": "Texto de la notificación",
+            "example": "Recuerda la cita de Firulais mañana a las 10:30"
+          },
+          "tipo": {
+            "type": "string",
+            "description": "Tipo: Promoción, Recordatorio o Evento",
+            "example": "Recordatorio"
+          },
+          "fecha": {
+            "type": "string",
+            "description": "Fecha de envío",
+            "readOnly": true,
+            "example": "2026-12-19T09:00:00"
+          },
+          "leida": {
+            "type": "boolean",
+            "description": "Indica si el usuario ya la leyó",
+            "readOnly": true,
+            "example": false
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/Usuario"
+          }
+        },
+        "description": "Notificación enviada a un usuario"
+      },
+      "EntityModelNotificacion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identificador de la notificación",
+            "format": "int64",
+            "readOnly": true,
+            "example": 4
+          },
+          "mensaje": {
+            "type": "string",
+            "description": "Texto de la notificación",
+            "example": "Recuerda la cita de Firulais mañana a las 10:30"
+          },
+          "tipo": {
+            "type": "string",
+            "description": "Tipo: Promoción, Recordatorio o Evento",
+            "example": "Recordatorio"
+          },
+          "fecha": {
+            "type": "string",
+            "description": "Fecha de envío",
+            "readOnly": true,
+            "example": "2026-12-19T09:00:00"
+          },
+          "leida": {
+            "type": "boolean",
+            "description": "Indica si el usuario ya la leyó",
+            "readOnly": true,
+            "example": false
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "ExpedienteRequest": {
+        "required": [
+          "descripcion",
+          "diagnostico",
+          "mascotaId",
+          "tratamiento",
+          "veterinarioId"
+        ],
+        "type": "object",
+        "properties": {
+          "mascotaId": {
+            "type": "integer",
+            "description": "Identificador de la mascota",
+            "format": "int64",
+            "example": 1
+          },
+          "veterinarioId": {
+            "type": "integer",
+            "description": "Identificador del veterinario que firma el registro",
+            "format": "int64",
+            "example": 3
+          },
+          "descripcion": {
+            "type": "string",
+            "description": "Descripción de la consulta",
+            "example": "Consulta por vómitos y decaimiento"
+          },
+          "diagnostico": {
+            "type": "string",
+            "description": "Diagnóstico",
+            "example": "Gastroenteritis aguda"
+          },
+          "tratamiento": {
+            "type": "string",
+            "description": "Tratamiento indicado",
+            "example": "Dieta blanda por 3 días y metoclopramida"
+          }
+        },
+        "description": "Datos para agregar un registro al expediente médico"
+      },
+      "EntityModelExpedienteMedico": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identificador del registro",
+            "format": "int64",
+            "readOnly": true,
+            "example": 8
+          },
+          "fecha": {
+            "type": "string",
+            "description": "Fecha del registro (la asigna el servidor)",
+            "readOnly": true,
+            "example": "2026-12-20T11:05:00"
+          },
+          "descripcion": {
+            "type": "string",
+            "description": "Descripción de la consulta",
+            "example": "Consulta por vómitos y decaimiento"
+          },
+          "diagnostico": {
+            "type": "string",
+            "description": "Diagnóstico",
+            "example": "Gastroenteritis aguda"
+          },
+          "tratamiento": {
+            "type": "string",
+            "description": "Tratamiento indicado",
+            "example": "Dieta blanda por 3 días y metoclopramida"
+          },
+          "mascota": {
+            "$ref": "#/components/schemas/Mascota"
+          },
+          "veterinario": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CitaRequest": {
+        "required": [
+          "fechaHora",
+          "mascotaId",
+          "motivo",
+          "veterinarioId"
+        ],
+        "type": "object",
+        "properties": {
+          "mascotaId": {
+            "type": "integer",
+            "description": "Identificador de la mascota",
+            "format": "int64",
+            "example": 1
+          },
+          "veterinarioId": {
+            "type": "integer",
+            "description": "Identificador del veterinario",
+            "format": "int64",
+            "example": 3
+          },
+          "fechaHora": {
+            "type": "string",
+            "description": "Fecha y hora futura de la cita (ISO 8601)",
+            "example": "2026-12-20T10:30:00"
+          },
+          "motivo": {
+            "type": "string",
+            "description": "Motivo de la consulta",
+            "example": "Control anual y vacuna antirrábica"
+          }
+        },
+        "description": "Datos para agendar una cita"
+      },
+      "LoginRequest": {
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email registrado",
+            "example": "admin@petsalud.cl"
+          },
+          "password": {
+            "type": "string",
+            "description": "Contraseña",
+            "example": "AdminPetSalud2026"
+          }
+        },
+        "description": "Credenciales de acceso"
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Token JWT firmado (HS256)",
+            "example": "eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJwZXRzYWx1ZC1iYWNrZW5kIn0.firma"
+          },
+          "tipo": {
+            "type": "string",
+            "description": "Tipo de token para la cabecera Authorization",
+            "example": "Bearer"
+          },
+          "expiraEnSegundos": {
+            "type": "integer",
+            "description": "Segundos de vigencia del token",
+            "format": "int64",
+            "example": 3600
+          },
+          "email": {
+            "type": "string",
+            "description": "Email del usuario autenticado",
+            "example": "admin@petsalud.cl"
+          },
+          "rol": {
+            "type": "string",
+            "description": "Rol del usuario",
+            "example": "ADMIN"
+          }
+        },
+        "description": "Token de acceso emitido tras un login correcto"
+      },
+      "RepresentationModelObject": {
+        "type": "object",
+        "properties": {
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelVenta": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "ventas": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelVenta"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelUsuario": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "usuarios": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelUsuario"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelRecompensa": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "recompensas": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "EntityModelSaldoPuntos": {
+        "type": "object",
+        "properties": {
+          "usuarioId": {
+            "type": "integer",
+            "description": "Identificador del cliente",
+            "format": "int64",
+            "example": 2
+          },
+          "puntosAcumulados": {
+            "type": "integer",
+            "description": "Total de puntos acumulados por compras y bonificaciones",
+            "format": "int32",
+            "example": 350
+          },
+          "puntosCanjeados": {
+            "type": "integer",
+            "description": "Total de puntos canjeados",
+            "format": "int32",
+            "example": 100
+          },
+          "saldo": {
+            "type": "integer",
+            "description": "Puntos disponibles para canjear",
+            "format": "int32",
+            "example": 250
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelProducto": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "productos": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelNotificacion": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "notificaciones": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelMascota": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "mascotas": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelExpedienteMedico": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "expedientes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelExpedienteMedico"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelCita": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "citas": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "description": "Momento del error",
+            "example": "2026-12-20T10:31:02.123"
+          },
+          "status": {
+            "type": "integer",
+            "description": "Código HTTP",
+            "format": "int32",
+            "example": 404
+          },
+          "error": {
+            "type": "string",
+            "description": "Nombre del código HTTP",
+            "example": "Not Found"
+          },
+          "mensaje": {
+            "type": "string",
+            "description": "Detalle del error",
+            "example": "Cita no encontrada"
+          }
+        },
+        "description": "Respuesta de error"
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "href": {
+            "type": "string"
+          },
+          "hreflang": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "deprecation": {
+            "type": "string"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "templated": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "description": "Token obtenido en POST /api/auth/login. En Swagger UI: botón Authorize y pegar solo el token.",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}
