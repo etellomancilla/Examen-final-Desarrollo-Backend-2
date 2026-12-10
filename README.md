@@ -1,139 +1,135 @@
 # Backend Clínica Veterinaria PetSalud
 
-Backend REST (Spring Boot 3.3 · Java 17+) para la Clínica Veterinaria **PetSalud**, con
-**autenticación por usuario y contraseña con JWT** (Spring Security + BCrypt + jjwt),
-**autorización por rol** (`CLIENTE`, `VETERINARIO`, `ADMIN`)
-y una suite de **188 pruebas unitarias** (JUnit 5 + Mockito + Spring Security Test) con reportes HTML/XML y cobertura JaCoCo.
+API REST (Spring Boot 3.3 · Java 17+) de la Clínica Veterinaria **PetSalud**:
+- **Documentación OpenAPI:** con springdoc-openapi, Swagger UI interactivo y contrato exportable para Postman.
+- **Navegación HATEOAS:** Spring HATEOAS en formato HAL, con enlaces que cambian según el estado del recurso y el rol del usuario.
+- **Seguridad:** autenticación con JWT y autorización por rol (`CLIENTE`, `VETERINARIO`, `ADMIN`).
+- **Pruebas:** 244 pruebas automatizadas.
 
-> Actividad sumativa — Desarrollo Backend II (PBY2202), semana 6:
-> *Aplicando mecanismos de autenticación en microservicios y validando su implementación con pruebas unitarias.*
+> Actividad sumativa — Desarrollo Backend II (PBY2202), semana 8:
+> *Implementando de forma avanzada documentación en Microservicios con OpenAPI y HATEOAS.*
 
 ## Resultados
 
 | Indicador | Valor |
 |---|---|
-| Pruebas ejecutadas | **188** — 0 fallos, 0 errores, 0 omitidas |
-| Cobertura de líneas (JaCoCo) | **100 %** (569/569) |
-| Cobertura de instrucciones | **100 %** (2.694/2.694) |
-| Cobertura de ramas | **96,1 %** (173/180) |
-| Umbral exigido por la build (`jacoco:check`) | ≥ 80 % de líneas |
+| Endpoints documentados con `@Operation` y `@ApiResponses` | **52 de 52** (34 rutas) |
+| Contrato `/v3/api-docs` | OpenAPI 3.0.1 válido (`openapi-spec-validator`) e importable en Postman |
+| Endpoints con respuestas HATEOAS (`EntityModel` / `CollectionModel`) | Todos los que devuelven recursos |
+| Colección Postman (`postman/`) | 25 peticiones, 49 aserciones, 0 fallos |
+| Pruebas automatizadas (`./mvnw verify`) | **244**: 0 fallos, 0 errores |
+| Cobertura de líneas (JaCoCo) | **100 %** (825/825) |
+| Cobertura de ramas | **94,2 %** (277/294) |
 
 ## Requisitos
 
-- JDK 17 o superior (probado con JDK 24)
-- No requiere Maven instalado: se usa el wrapper `./mvnw`
-- MySQL 8 solo para ejecutar la aplicación (las pruebas usan H2 en memoria)
-
-## Ejecutar las pruebas
-
-```bash
-./mvnw clean verify      # pruebas + reportes + verificación de cobertura mínima
-./mvnw test              # solo pruebas y reportes
-./mvnw test -Dtest=VentaServiceImplTest   # una clase específica
-```
-
-| Reporte | Ubicación |
-|---|---|
-| Resultados HTML (Surefire) | `target/reports/surefire.html` |
-| Resultados XML/TXT (Surefire) | `target/surefire-reports/` |
-| Cobertura HTML (JaCoCo) | `target/site/jacoco/index.html` |
-| Cobertura XML/CSV (JaCoCo) | `target/site/jacoco/jacoco.xml`, `jacoco.csv` |
+- JDK 17 o superior (probado con JDK 24). No hace falta instalar Maven: se usa `./mvnw`.
+- MySQL 8 para ejecutar la aplicación (las pruebas usan H2 en memoria).
 
 ## Ejecutar la aplicación
 
 ```bash
 export DB_USERNAME=root DB_PASSWORD=******
-export JWT_SECRET='una-clave-larga-y-aleatoria-de-32+-caracteres'   # OBLIGATORIA (fail-fast si falta)
-export JWT_EXPIRACION_MINUTOS=60                                     # opcional (por defecto 60)
-export ADMIN_EMAIL=admin@petsalud.cl ADMIN_PASSWORD=CambiarEsto123   # crea el primer ADMIN si la BD está vacía
+export JWT_SECRET='una-clave-larga-y-aleatoria-de-32+-caracteres'   # obligatoria
+export ADMIN_EMAIL=admin@petsalud.cl ADMIN_PASSWORD=AdminPetSalud2026 # crea el primer ADMIN si la BD está vacía
 ./mvnw spring-boot:run
 ```
 
-### Autenticación con JWT
+| Recurso | URL |
+|---|---|
+| Swagger UI | http://localhost:8080/swagger-ui.html |
+| Contrato OpenAPI (JSON) | http://localhost:8080/v3/api-docs |
+| Punto de entrada HATEOAS | http://localhost:8080/api |
+
+En Swagger UI:
+1. Ejecuta `POST /api/auth/login` y copia el `token` de la respuesta.
+2. Presiona **Authorize** y pega el token, sin la palabra "Bearer".
+3. Prueba los endpoints protegidos.
+
+## Documentación OpenAPI
+
+- **Recursos y endpoints:** cada controlador tiene un `@Tag`, y cada endpoint `@Operation` (resumen y descripción), `@ApiResponses` con todos sus códigos y `@Parameter` con ejemplo.
+- **Ejemplos:** entidades y DTO llevan `@Schema` con descripción y ejemplo, así que Swagger muestra cuerpos realistas. Cita, Venta y Expediente incluyen además ejemplos completos de respuesta HAL.
+- **Seguridad:** el esquema `bearerAuth` (JWT) se aplica a todo; `login`, `registro` y `GET /api` están marcados como públicos.
+- **Errores:** `OpenApiConfig` agrega 401 y 403 a toda operación protegida y asigna el esquema `ErrorResponse` a todos los errores.
+- **Validación automática:** `ContratoOpenApiTest` verifica el contrato en cada build. Revisa que todo endpoint tenga resumen, tag y respuesta 2xx; que los protegidos documenten 401 y 403; que los errores usen `ErrorResponse`, y que las respuestas HAL incluyan `_links`.
+
+Exportar el contrato e importarlo en Postman:
 
 ```bash
-# 1. Registro público (siempre queda como CLIENTE)
-curl -X POST localhost:8080/api/usuarios/registro -H 'Content-Type: application/json' \
-     -d '{"email":"ana@mail.cl","password":"ClaveSegura1","nombre":"Ana"}'
-
-# 2. Login: email + contraseña -> token JWT (HS256, expira en 60 min)
-curl -X POST localhost:8080/api/auth/login -H 'Content-Type: application/json' \
-     -d '{"email":"ana@mail.cl","password":"ClaveSegura1"}'
-# {"token":"eyJhbGciOiJIUzI1NiJ9...","tipo":"Bearer","expiraEnSegundos":3600,"email":"ana@mail.cl","rol":"CLIENTE"}
-
-# 3. Usar el token en cada petición
-curl -H "Authorization: Bearer <token>" localhost:8080/api/auth/me
+curl http://localhost:8080/v3/api-docs -o petsalud-openapi.json   # copia actual en docs/petsalud-openapi.json
+# Postman: Import > seleccionar el archivo > "OpenAPI 3.0" > se genera una colección con las 52 peticiones
 ```
 
-| Situación | Respuesta |
-|---|---|
-| Sin token / HTTP Basic | `401` + `WWW-Authenticate: Bearer` |
-| Token adulterado, expirado, firmado con otra clave o `alg=none` | `401` + `error="invalid_token"` |
-| Contraseña incorrecta o email inexistente | `401` "Credenciales inválidas" (mismo mensaje) |
-| Token válido pero rol sin permiso | `403` JSON |
+## HATEOAS
 
-El token contiene `sub` (email), `rol`, `iss`, `iat`, `exp` y `jti`; nunca la contraseña.
-El usuario y su rol se recargan desde la BD en cada petición: si un ADMIN elimina o degrada a un usuario,
-su token deja de otorgar esos permisos de inmediato.
+Las respuestas usan HAL (`application/hal+json`): cada recurso trae en `_links` las rutas relacionadas y las acciones disponibles. Por ejemplo, `GET /api/citas/1` visto por un veterinario:
+
+```json
+{
+  "id": 1, "fechaHora": "2026-12-20T10:30:00", "estado": "AGENDADA", "motivo": "Control anual",
+  "_links": {
+    "self":               { "href": "http://localhost:8080/api/citas/1" },
+    "mascota":            { "href": "http://localhost:8080/api/mascotas/1" },
+    "citas-mascota":      { "href": "http://localhost:8080/api/citas/mascota/1" },
+    "expediente-mascota": { "href": "http://localhost:8080/api/expedientes/mascota/1" },
+    "agenda-veterinario": { "href": "http://localhost:8080/api/citas/veterinario/2" },
+    "completar":          { "href": "http://localhost:8080/api/citas/1/estado?estado=COMPLETADA" },
+    "cancelar":           { "href": "http://localhost:8080/api/citas/1" },
+    "citas":              { "href": "http://localhost:8080/api/citas" }
+  }
+}
+```
+
+- **Según el estado:** `completar` y `cancelar` solo aparecen mientras la cita está AGENDADA. Lo mismo ocurre con `canjear` (solo si hay saldo de puntos) y `marcar-leida` (solo en notificaciones no leídas).
+- **Según el rol:** a un CLIENTE no se le ofrecen enlaces que le responderían 403 (expediente, agenda del veterinario, colecciones completas).
+- **Colecciones:** vienen en `_embedded` con nombres claros (`citas`, `ventas`, `expedientes`…) y su propio `self`.
+- **Altas:** los `POST` responden `201 Created` con la cabecera `Location` apuntando al nuevo recurso.
+
+| Recurso | Enlaces |
+|---|---|
+| Cita | self, mascota, citas-mascota, expediente-mascota, agenda-veterinario, completar, cancelar, citas |
+| Expediente | self, mascota, historial-mascota, citas-mascota, expedientes |
+| Mascota | self, mascotas-propietario, citas, agendar-cita, expediente, mascotas |
+| Venta | self, producto (uno por producto), ventas-cliente, saldo-puntos, ventas |
+| Producto | self, misma-categoria, productos (+ stock-bajo en la colección para ADMIN) |
+| Recompensa / saldo | self, movimientos-usuario, saldo, canjear, recompensas |
+| `GET /api` | login, registro, swagger-ui, documentacion-openapi y las colecciones permitidas al rol |
+
+## Pruebas
+
+```bash
+./mvnw clean verify     # 244 pruebas + reportes + control de cobertura mínima (80 %)
+```
+
+| Reporte | Ubicación |
+|---|---|
+| Resultados (Surefire) | `target/reports/surefire.html`, `target/surefire-reports/` |
+| Cobertura (JaCoCo) | `target/site/jacoco/index.html` |
+| Contrato exportado por las pruebas | `target/openapi/petsalud-openapi.json` |
+
+Colección de Postman: importar `postman/PetSalud.postman_collection.json` y ejecutarla con la aplicación corriendo (**Run collection**). Recorre la API siguiendo los enlaces HATEOAS y verifica códigos, enlaces y contratos. Por consola:
+
+```bash
+npx newman run postman/PetSalud.postman_collection.json
+```
 
 ## Estructura
 
 ```
 src/main/java/com/petsalud/backendpetsalud
-├── controller/   Endpoints REST (+ AuthController: /api/auth/login, /api/auth/me)
-├── dto/          LoginRequest, LoginResponse
-├── entity/       Entidades JPA con reglas de dominio (Cita, EstadoCita, Mascota, Venta, Producto…)
-├── exception/    RecursoNoEncontradoException + GlobalExceptionHandler (400/403/404/409)
+├── config/       OpenApiConfig (contrato, seguridad, errores comunes), EjemplosOpenApi
+├── controller/   Controladores REST documentados con OpenAPI (+ ApiRootController: GET /api)
+├── dto/          CitaRequest, ExpedienteRequest, VentaRequest, CanjeRequest, SaldoPuntos, ErrorResponse, Login*
+├── entity/       Entidades JPA con @Schema y @Relation
+├── exception/    GlobalExceptionHandler (400/403/404/409 con ErrorResponse)
+├── hateoas/      Ensambladores de enlaces por entidad y Permisos (rol del usuario actual)
 ├── repository/   Spring Data JPA
-├── security/     SecurityConfig, JwtService, JwtAuthenticationFilter, RespuestasSeguridadJson,
-│                 UsuarioDetailsService, ControlAccesoPropietario, AdminInicial
+├── security/     Spring Security + JWT
 └── service/      Lógica de negocio
-src/test/java/com/petsalud/backendpetsalud
-├── entity/       Pruebas de dominio puras (JUnit 5)
-├── service/      Pruebas de servicios con Mockito
-├── security/     Pruebas de JwtService y demás componentes de seguridad
-├── controller/   Pruebas de login JWT y autorización por rol (@WebMvcTest + MockMvc)
-└── repository/   Consultas JPA sobre H2 (@DataJpaTest)
+docs/petsalud-openapi.json            Contrato exportado desde /v3/api-docs
+postman/PetSalud.postman_collection.json
 ```
-
-## Matriz de autorización
-
-| Recurso | Anónimo | CLIENTE | VETERINARIO | ADMIN |
-|---|:-:|:-:|:-:|:-:|
-| `POST /api/usuarios/registro`, `POST /api/auth/login` | ✅ | ✅ | ✅ | ✅ |
-| `/api/usuarios/**` (gestión) | 401 | 403 | 403 | ✅ |
-| `POST /api/citas` (agendar) | 401 | ✅ | 403 | ✅ |
-| `PUT /api/citas/{id}/estado` | 401 | 403 | ✅ | ✅ |
-| `GET /api/citas/veterinario/**`, `/entre-fechas` | 401 | 403 | ✅ | ✅ |
-| `GET/POST /api/expedientes/**` | 401 | 403 | ✅ | ✅ |
-| `DELETE /api/expedientes/**` | 401 | 403 | 403 | ✅ |
-| `POST/PUT /api/mascotas/**` | 401 | ✅ (solo propias) | 403 | ✅ |
-| `DELETE /api/mascotas/**` | 401 | 403 | 403 | ✅ |
-| `GET /api/productos/**` | 401 | ✅ | ✅ | ✅ |
-| `POST/PUT/DELETE /api/productos`, `GET /stock-bajo` | 401 | 403 | 403 | ✅ |
-| `POST /api/ventas` | 401 | ✅ (solo propias) | 403 | ✅ |
-| `GET /api/ventas` (todas) | 401 | 403 | 403 | ✅ |
-| `POST/DELETE /api/notificaciones/**`, `/api/recompensas/**` | 401 | 403 | 403 | ✅ |
-| `GET …/usuario/{id}` (ventas, mascotas, notificaciones, recompensas) | 401 | solo su id | ✅ | ✅ |
-
-## Principales correcciones respecto al código base
-
-| # | Problema detectado | Corrección |
-|---|---|---|
-| 1 | El proyecto no compilaba (`application.properties` en ISO-8859-1) | Archivo en UTF-8 y credenciales por variables de entorno |
-| 2 | CSRF activo en API stateless: todo POST/PUT/DELETE respondía 403 | CSRF deshabilitado (autenticación por cabecera, sin cookies) |
-| 3 | Reglas por rol solo para rutas inexistentes (`/api/admin/**`) | Matriz de autorización por recurso y método HTTP |
-| 4 | Contraseñas guardadas en texto plano → el login BCrypt nunca funcionaba | `PasswordEncoder` en el registro |
-| 5 | Registro público permitía auto-asignarse ADMIN | Registro fuerza `CLIENTE`; alta de roles solo por ADMIN |
-| 6 | La contraseña se devolvía en el JSON | `@JsonProperty(WRITE_ONLY)` |
-| 7 | Un cliente podía ver datos de otro (IDOR) | `ControlAccesoPropietario` |
-| 8 | Recursión infinita en `toString`/JSON (Lombok `@Data` bidireccional) | `@ToString.Exclude`, `@JsonIgnore` |
-| 9 | `cancelarCita` eliminaba el registro | Cambia el estado a `CANCELADA` (enum `EstadoCita` con transiciones válidas) |
-| 10 | Sin control de horarios del veterinario | Validación de conflicto de horario (HTTP 409) |
-| 11 | Venta descontaba stock parcialmente si fallaba; no permitía 2 unidades del mismo producto | Validación previa + `@Transactional`; cantidades por producto |
-| 12 | Excepciones de negocio → HTTP 500 | `GlobalExceptionHandler` (400/403/404/409) |
-| 13 | JDK 23+ no ejecuta Lombok automáticamente | `annotationProcessorPaths` en `maven-compiler-plugin` |
-| 14 | HTTP Basic: credenciales en cada petición, sin expiración | **JWT** firmado HS256 con expiración, clave obligatoria ≥ 32 caracteres, 401/403 en JSON |
 
 ## Integrantes
 
