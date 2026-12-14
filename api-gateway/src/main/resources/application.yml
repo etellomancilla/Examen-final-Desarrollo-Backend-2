@@ -29,18 +29,38 @@ spring:
           uri: ${petsalud.servicios.usuarios-url}
           predicates:
             - Path=/api,/api/auth/**,/api/usuarios/**,/api/mascotas/**,/api/privacidad/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: ms-usuarios
+                fallbackUri: forward:/fallback/ms-usuarios
         - id: ms-clinica
           uri: ${petsalud.servicios.clinica-url}
           predicates:
             - Path=/api/citas/**,/api/veterinarios/**,/api/expedientes/**,/api/auditoria/**,/api/recordatorios/**,/api/reportes/servicios-mas-solicitados
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: ms-clinica
+                fallbackUri: forward:/fallback/ms-clinica
         - id: ms-comercial
           uri: ${petsalud.servicios.comercial-url}
           predicates:
             - Path=/api/productos/**,/api/proveedores/**,/api/sucursales/**,/api/inventario/**,/api/pedidos/**,/api/ventas/**,/api/reportes/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: ms-comercial
+                fallbackUri: forward:/fallback/ms-comercial
         - id: ms-fidelizacion
           uri: ${petsalud.servicios.fidelizacion-url}
           predicates:
             - Path=/api/recompensas/**,/api/notificaciones/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: ms-fidelizacion
+                fallbackUri: forward:/fallback/ms-fidelizacion
         # Documentación OpenAPI de cada servicio, para el Swagger UI unificado
         - id: docs-usuarios
           uri: ${petsalud.servicios.usuarios-url}
@@ -66,6 +86,21 @@ spring:
             - Path=/docs/fidelizacion/v3/api-docs
           filters:
             - SetPath=/v3/api-docs
+
+# Circuit breaker: con 50 % de fallas en las últimas 10 llamadas se abre por 10 s y responde 503 de inmediato
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 10s
 
 springdoc:
   swagger-ui:

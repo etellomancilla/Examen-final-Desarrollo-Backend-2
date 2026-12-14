@@ -26,7 +26,7 @@ flowchart LR
 
 | Módulo | Puerto | Responsabilidad |
 |---|---|---|
-| `api-gateway` | 8080 | Punto de entrada único, enrutamiento, id de correlación, CORS y Swagger UI unificado. No publica `/api/internal/**` |
+| `api-gateway` | 8080 | Punto de entrada único, enrutamiento, circuit breaker por servicio (503 si uno no responde), id de correlación, CORS y Swagger UI unificado. No publica `/api/internal/**` |
 | `ms-usuarios` | 8081 | Login (JWT), registro con consentimiento, usuarios y roles, mascotas, derechos ARCO (Ley 19.628 / 21.719) |
 | `ms-clinica` | 8082 | Agenda según disponibilidad, historial médico (vacunas, diagnósticos, tratamientos, laboratorio), auditoría de accesos, recordatorios automáticos |
 | `ms-comercial` | 8083 | Catálogo, stock por sucursal, ventas atómicas, órdenes de compra automáticas a proveedores, reportes de demanda y tendencias |
@@ -43,8 +43,10 @@ Cada microservicio valida el JWT por su cuenta (el gateway no es el único contr
 Por defecto cada servicio usa H2 en memoria con datos de demostración; con `SPRING_PROFILES_ACTIVE=mysql` usa MySQL.
 
 ```bash
-./iniciar-todo.sh        # macOS / Linux: compila si hace falta y levanta los 5 servicios
+./iniciar-todo.sh                    # macOS / Linux: compila si hace falta y levanta los 5 servicios
 ./detener-todo.sh
+./detener-todo.sh ms-fidelizacion    # detiene un servicio (para probar la resiliencia) ...
+./iniciar-todo.sh ms-fidelizacion    # ... y lo vuelve a levantar con la misma clave JWT
 ```
 
 ```powershell
@@ -88,6 +90,9 @@ curl -s localhost:8080/api -H "Authorization: Bearer $TOKEN" | jq ._links
 - Control por dueño de los datos (un cliente no accede a recursos de otro, aunque adivine el id).
 - Integridad de reservas y compras: transacciones, validación de stock antes de descontar (todo o nada) y control
   optimista (`@Version`) en citas e inventario; una modificación simultánea responde **409**.
+- Resiliencia: si ms-fidelizacion no responde, la venta o la atención se registran igual y los puntos quedan pendientes
+  hasta el reintento automático (referencias `venta-N` / `cita-N`, sin duplicar puntos). El gateway responde 503 con un
+  mensaje claro cuando un servicio está caído.
 - Ley de datos personales: consentimiento obligatorio al registrarse, acceso y portabilidad (`GET /api/privacidad/mis-datos`),
   rectificación y oposición (`PUT`), supresión por anonimización (`DELETE /api/privacidad/mi-cuenta`), auditoría de cada
   acceso a datos médicos y minimización de datos entre servicios.
@@ -115,8 +120,8 @@ curl -s localhost:8080/api -H "Authorization: Bearer $TOKEN" | jq ._links
 | ms-clinica | 59 | 99,7 % | 93,5 % |
 | ms-comercial | 56 | 100 % | 98,4 % |
 | ms-fidelizacion | 28 | 100 % | 90,3 % |
-| api-gateway | 17 | 100 % | 75,0 % |
-| **Total** | **244** | **99,9 %** | **94,3 %** |
+| api-gateway | 18 | 100 % | 75,0 % |
+| **Total** | **245** | **99,9 %** | **94,3 %** |
 
 - Reporte agregado: `reporte-cobertura/target/site/jacoco-aggregate/index.html`; por módulo: `<módulo>/target/site/jacoco/index.html`.
 - La compilación falla si algún módulo baja de 80 % de líneas.

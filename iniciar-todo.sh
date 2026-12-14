@@ -1,17 +1,28 @@
 #!/usr/bin/env bash
 # Levanta los 4 microservicios y el API Gateway de PetSalud (macOS / Linux).
-# Uso: ./iniciar-todo.sh        (compila si faltan los .jar)
+# Uso: ./iniciar-todo.sh                 levanta los que no estén corriendo (compila si faltan los .jar)
+#      ./iniciar-todo.sh ms-fidelizacion  levanta solo ese servicio
 set -euo pipefail
 cd "$(dirname "$0")"
+mkdir -p logs .pids
 
 if [ -z "${JWT_SECRET:-}" ]; then
-  # Clave aleatoria para esta ejecución: todos los servicios comparten la misma.
-  JWT_SECRET="$(openssl rand -base64 48)"
-  echo "JWT_SECRET no definido: se generó una clave aleatoria para esta ejecución."
+  if [ -f .pids/jwt-secret ]; then
+    # Servicios ya en ejecución: se reutiliza la misma clave para que acepten los mismos tokens
+    JWT_SECRET="$(cat .pids/jwt-secret)"
+  else
+    # Clave aleatoria para esta ejecución: todos los servicios comparten la misma.
+    JWT_SECRET="$(openssl rand -base64 48)"
+    echo "JWT_SECRET no definido: se generó una clave aleatoria para esta ejecución."
+  fi
 fi
 export JWT_SECRET
+(umask 077; printf '%s' "$JWT_SECRET" > .pids/jwt-secret)
 
 SERVICIOS=("ms-usuarios:8081" "ms-clinica:8082" "ms-comercial:8083" "ms-fidelizacion:8084" "api-gateway:8080")
+if [ $# -gt 0 ]; then
+  SERVICIOS=($(printf '%s\n' "${SERVICIOS[@]}" | grep "^$1:"))
+fi
 
 for s in "${SERVICIOS[@]}"; do
   nombre="${s%%:*}"
@@ -22,7 +33,6 @@ for s in "${SERVICIOS[@]}"; do
   fi
 done
 
-mkdir -p logs .pids
 for s in "${SERVICIOS[@]}"; do
   nombre="${s%%:*}"; puerto="${s##*:}"
   if [ -f ".pids/$nombre" ] && kill -0 "$(cat ".pids/$nombre")" 2>/dev/null; then
