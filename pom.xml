@@ -20,6 +20,8 @@
     <modules>
         <module>petsalud-common</module>
         <module>ms-usuarios</module>
+        <module>ms-clinica</module>
+        <module>ms-fidelizacion</module>
     </modules>
 
     <properties>
