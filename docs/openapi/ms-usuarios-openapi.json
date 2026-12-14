@@ -1,0 +1,1876 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "ms-usuarios · Identidad, roles y mascotas",
+    "description": "Login JWT, registro con consentimiento, personal de la clínica, mascotas y derechos del titular de los datos personales.",
+    "contact": {
+      "name": "Equipo PetSalud: Enrique Tello y Felipe Bustamante"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "API Gateway (punto único de entrada)"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Privacidad",
+      "description": "Derechos del titular (Ley 19.628 y Ley 21.719): acceso, portabilidad, rectificación, oposición y supresión"
+    },
+    {
+      "name": "Mascotas",
+      "description": "Perfiles de mascotas y su relación con los propietarios"
+    },
+    {
+      "name": "Usuarios",
+      "description": "Registro público de clientes y administración del personal (5 roles)"
+    },
+    {
+      "name": "Autenticación",
+      "description": "Login con email y contraseña; entrega el JWT que aceptan todos los microservicios"
+    },
+    {
+      "name": "Inicio",
+      "description": "Punto de entrada de la API con enlaces a los recursos de todos los microservicios"
+    }
+  ],
+  "paths": {
+    "/api/usuarios/{id}": {
+      "get": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Obtener un usuario por id",
+        "description": "Solo ADMIN.",
+        "operationId": "obtenerUsuario",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 5
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "No existe un usuario con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe un usuario con ese id"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Usuario encontrado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Actualizar datos de contacto de un usuario",
+        "description": "No cambia email, contraseña ni rol. Solo ADMIN.",
+        "operationId": "actualizarUsuario",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 5
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActualizarPerfilRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "409": {
+            "description": "La cuenta fue eliminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 409,
+                  "error": "Conflict",
+                  "mensaje": "La cuenta fue eliminada"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe un usuario con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe un usuario con ese id"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Usuario actualizado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Dar de baja un usuario",
+        "description": "Anonimiza la cuenta: conserva el historial sin datos personales. Solo ADMIN.",
+        "operationId": "eliminarUsuario",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 5
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "No existe un usuario con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe un usuario con ese id"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Usuario dado de baja"
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/privacidad/mis-datos": {
+      "get": {
+        "tags": [
+          "Privacidad"
+        ],
+        "summary": "Descargar mis datos",
+        "description": "Derecho de acceso y portabilidad: devuelve en JSON todos los datos personales del titular y sus mascotas.",
+        "operationId": "misDatos",
+        "responses": {
+          "200": {
+            "description": "Datos del titular",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMisDatosResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Privacidad"
+        ],
+        "summary": "Corregir mis datos",
+        "description": "Derecho de rectificación y oposición (por ejemplo, dejar de recibir promociones).",
+        "operationId": "rectificar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActualizarPerfilRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "409": {
+            "description": "La cuenta fue eliminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 409,
+                  "error": "Conflict",
+                  "mensaje": "La cuenta fue eliminada"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Datos actualizados",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mascotas/{id}": {
+      "get": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Obtener una mascota por id",
+        "description": "Un CLIENTE solo puede ver sus propias mascotas.",
+        "operationId": "obtenerMascota",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "No existe una mascota con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe una mascota con ese id"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Mascota encontrada, con enlaces a sus citas e historial clínico",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Actualizar el perfil de una mascota",
+        "description": "No cambia el propietario.",
+        "operationId": "actualizarMascota",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Mascota"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Mascota actualizada",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe una mascota con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe una mascota con ese id"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Datos inválidos"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Eliminar una mascota",
+        "description": "Solo ADMIN.",
+        "operationId": "eliminarMascota",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "No existe una mascota con ese id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe una mascota con ese id"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Mascota eliminada"
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usuarios": {
+      "get": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Listar usuarios",
+        "description": "Filtro opcional por rol. ADMIN y RECEPCIONISTA (la recepción busca clientes para agendar).",
+        "operationId": "listarUsuarios",
+        "parameters": [
+          {
+            "name": "rol",
+            "in": "query",
+            "description": "Rol a filtrar",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CLIENTE",
+                "VETERINARIO",
+                "RECEPCIONISTA",
+                "ENCARGADO_INVENTARIO",
+                "ADMIN"
+              ]
+            },
+            "example": "CLIENTE"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Colección de usuarios",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelUsuario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Crear un usuario con rol",
+        "description": "Alta de personal: VETERINARIO, RECEPCIONISTA, ENCARGADO_INVENTARIO o ADMIN. Solo ADMIN.",
+        "operationId": "crearUsuario",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Usuario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Datos inválidos o falta el rol",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Datos inválidos o falta el rol"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Usuario creado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usuarios/registro": {
+      "post": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Registrarse como cliente",
+        "description": "Público. Exige aceptar la política de tratamiento de datos (Ley de Protección de Datos Personales). Siempre crea un CLIENTE y guarda la contraseña con BCrypt.",
+        "operationId": "registrarCliente",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistroRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Email inválido o repetido, contraseña corta o falta el consentimiento",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Email inválido o repetido, contraseña corta o falta el consentimiento"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Cliente registrado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuario"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/mascotas/propietario/{propietarioId}": {
+      "get": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Listar las mascotas de un propietario",
+        "description": "Un CLIENTE solo puede ver las suyas.",
+        "operationId": "listarMascotasPorPropietario",
+        "parameters": [
+          {
+            "name": "propietarioId",
+            "in": "path",
+            "description": "Id del propietario",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 5
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Colección de mascotas del propietario",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelMascota"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Registrar una mascota",
+        "description": "Un CLIENTE solo puede registrarla a su nombre; recepción y ADMIN a nombre de cualquier cliente.",
+        "operationId": "registrarMascota",
+        "parameters": [
+          {
+            "name": "propietarioId",
+            "in": "path",
+            "description": "Id del propietario",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 5
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Mascota"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "El propietario no existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "El propietario no existe"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Mascota creada",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Falta nombre o especie, fecha futura o el propietario no es cliente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Falta nombre o especie, fecha futura o el propietario no es cliente"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Iniciar sesión",
+        "description": "Valida email y contraseña (BCrypt) y entrega un JWT HS256 de 60 minutos con el id y el rol del usuario. Ante credenciales incorrectas siempre responde el mismo mensaje, para no revelar qué emails existen.",
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Credenciales inválidas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "Credenciales inválidas"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Falta el email o la contraseña",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Falta el email o la contraseña"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Login correcto: token emitido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api": {
+      "get": {
+        "tags": [
+          "Inicio"
+        ],
+        "summary": "Punto de entrada de la API",
+        "description": "Público. Sin token muestra login, registro, catálogo, sucursales y documentación; con token agrega los recursos permitidos al rol.",
+        "operationId": "raiz",
+        "responses": {
+          "200": {
+            "description": "Enlaces a los recursos disponibles",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepresentationModelObject"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/mascotas": {
+      "get": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Listar todas las mascotas",
+        "description": "VETERINARIO, RECEPCIONISTA y ADMIN.",
+        "operationId": "listarMascotas",
+        "responses": {
+          "200": {
+            "description": "Colección de mascotas",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelMascota"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Ver el usuario autenticado",
+        "description": "Devuelve id, email y rol del dueño del token.",
+        "operationId": "usuarioActual",
+        "responses": {
+          "200": {
+            "description": "Usuario autenticado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioAutenticado"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/privacidad/mi-cuenta": {
+      "delete": {
+        "tags": [
+          "Privacidad"
+        ],
+        "summary": "Eliminar mi cuenta",
+        "description": "Derecho de supresión: anonimiza los datos personales y desactiva la cuenta. El historial clínico de las mascotas se conserva sin datos que identifiquen al titular.",
+        "operationId": "suprimir",
+        "responses": {
+          "204": {
+            "description": "Cuenta eliminada"
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActualizarPerfilRequest": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "example": "Ana"
+          },
+          "apellido": {
+            "type": "string",
+            "example": "Rojas"
+          },
+          "telefono": {
+            "type": "string",
+            "example": "+56987654321"
+          },
+          "direccion": {
+            "type": "string",
+            "example": "Los Leones 456, Providencia"
+          },
+          "recibirPromociones": {
+            "type": "boolean",
+            "description": "false = se opone a recibir promociones",
+            "example": false
+          }
+        },
+        "description": "Datos de contacto que el titular puede corregir"
+      },
+      "EntityModelUsuario": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identificador",
+            "format": "int64",
+            "readOnly": true,
+            "example": 5
+          },
+          "email": {
+            "type": "string",
+            "description": "Email (nombre de usuario)",
+            "example": "ana.rojas@mail.cl"
+          },
+          "password": {
+            "type": "string",
+            "description": "Contraseña (mínimo 8 caracteres). Se guarda con BCrypt y nunca se devuelve",
+            "writeOnly": true,
+            "example": "ClaveSegura2026"
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Nombre",
+            "example": "Ana"
+          },
+          "apellido": {
+            "type": "string",
+            "description": "Apellido",
+            "example": "Rojas"
+          },
+          "telefono": {
+            "type": "string",
+            "description": "Teléfono",
+            "example": "+56912345678"
+          },
+          "direccion": {
+            "type": "string",
+            "description": "Dirección",
+            "example": "Av. Providencia 1234, Santiago"
+          },
+          "rol": {
+            "type": "string",
+            "description": "Rol del usuario",
+            "example": "CLIENTE",
+            "enum": [
+              "CLIENTE",
+              "VETERINARIO",
+              "RECEPCIONISTA",
+              "ENCARGADO_INVENTARIO",
+              "ADMIN"
+            ]
+          },
+          "activo": {
+            "type": "boolean",
+            "description": "Falso si la cuenta fue eliminada (anonimizada) por su titular",
+            "readOnly": true,
+            "example": true
+          },
+          "fechaConsentimiento": {
+            "type": "string",
+            "description": "Momento en que aceptó la política de tratamiento de datos (Ley de Protección de Datos Personales)",
+            "readOnly": true,
+            "example": "2026-12-01T10:00:00"
+          },
+          "recibirPromociones": {
+            "type": "boolean",
+            "description": "Acepta recibir promociones y campañas (puede oponerse en cualquier momento)",
+            "example": true
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "Links": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/Link"
+        }
+      },
+      "Usuario": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identificador",
+            "format": "int64",
+            "readOnly": true,
+            "example": 5
+          },
+          "email": {
+            "type": "string",
+            "description": "Email (nombre de usuario)",
+            "example": "ana.rojas@mail.cl"
+          },
+          "password": {
+            "type": "string",
+            "description": "Contraseña (mínimo 8 caracteres). Se guarda con BCrypt y nunca se devuelve",
+            "writeOnly": true,
+            "example": "ClaveSegura2026"
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Nombre",
+            "example": "Ana"
+          },
+          "apellido": {
+            "type": "string",
+            "description": "Apellido",
+            "example": "Rojas"
+          },
+          "telefono": {
+            "type": "string",
+            "description": "Teléfono",
+            "example": "+56912345678"
+          },
+          "direccion": {
+            "type": "string",
+            "description": "Dirección",
+            "example": "Av. Providencia 1234, Santiago"
+          },
+          "rol": {
+            "type": "string",
+            "description": "Rol del usuario",
+            "example": "CLIENTE",
+            "enum": [
+              "CLIENTE",
+              "VETERINARIO",
+              "RECEPCIONISTA",
+              "ENCARGADO_INVENTARIO",
+              "ADMIN"
+            ]
+          },
+          "activo": {
+            "type": "boolean",
+            "description": "Falso si la cuenta fue eliminada (anonimizada) por su titular",
+            "readOnly": true,
+            "example": true
+          },
+          "fechaConsentimiento": {
+            "type": "string",
+            "description": "Momento en que aceptó la política de tratamiento de datos (Ley de Protección de Datos Personales)",
+            "readOnly": true,
+            "example": "2026-12-01T10:00:00"
+          },
+          "recibirPromociones": {
+            "type": "boolean",
+            "description": "Acepta recibir promociones y campañas (puede oponerse en cualquier momento)",
+            "example": true
+          }
+        },
+        "description": "Usuario del sistema: cliente o personal de la clínica"
+      },
+      "Mascota": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identificador",
+            "format": "int64",
+            "readOnly": true,
+            "example": 1
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Nombre",
+            "example": "Firulais"
+          },
+          "especie": {
+            "type": "string",
+            "description": "Especie",
+            "example": "Perro"
+          },
+          "raza": {
+            "type": "string",
+            "description": "Raza",
+            "example": "Quiltro"
+          },
+          "fechaNacimiento": {
+            "type": "string",
+            "description": "Fecha de nacimiento",
+            "format": "date",
+            "example": "2022-05-10"
+          },
+          "sexo": {
+            "type": "string",
+            "description": "Sexo (M/H)",
+            "example": "M"
+          },
+          "propietario": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "propietarioId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "edad": {
+            "type": "integer",
+            "description": "Edad en años cumplidos",
+            "format": "int32",
+            "readOnly": true,
+            "example": 3
+          }
+        },
+        "description": "Perfil de una mascota"
+      },
+      "EntityModelMascota": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identificador",
+            "format": "int64",
+            "readOnly": true,
+            "example": 1
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Nombre",
+            "example": "Firulais"
+          },
+          "especie": {
+            "type": "string",
+            "description": "Especie",
+            "example": "Perro"
+          },
+          "raza": {
+            "type": "string",
+            "description": "Raza",
+            "example": "Quiltro"
+          },
+          "fechaNacimiento": {
+            "type": "string",
+            "description": "Fecha de nacimiento",
+            "format": "date",
+            "example": "2022-05-10"
+          },
+          "sexo": {
+            "type": "string",
+            "description": "Sexo (M/H)",
+            "example": "M"
+          },
+          "propietario": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "propietarioId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "edad": {
+            "type": "integer",
+            "description": "Edad en años cumplidos",
+            "format": "int32",
+            "readOnly": true,
+            "example": 3
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "RegistroRequest": {
+        "required": [
+          "aceptaPoliticaPrivacidad",
+          "email",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "ana.rojas@mail.cl"
+          },
+          "password": {
+            "type": "string",
+            "description": "Mínimo 8 caracteres",
+            "example": "ClaveSegura2026"
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Ana"
+          },
+          "apellido": {
+            "type": "string",
+            "example": "Rojas"
+          },
+          "telefono": {
+            "type": "string",
+            "example": "+56912345678"
+          },
+          "direccion": {
+            "type": "string",
+            "example": "Av. Providencia 1234, Santiago"
+          },
+          "aceptaPoliticaPrivacidad": {
+            "type": "boolean",
+            "description": "Debe ser true: acepta la política de tratamiento de sus datos personales",
+            "example": true
+          },
+          "recibirPromociones": {
+            "type": "boolean",
+            "description": "Acepta recibir promociones y campañas",
+            "example": true
+          }
+        },
+        "description": "Datos para registrarse como cliente"
+      },
+      "LoginRequest": {
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email registrado",
+            "example": "admin@petsalud.cl"
+          },
+          "password": {
+            "type": "string",
+            "description": "Contraseña",
+            "example": "Admin2026!"
+          }
+        },
+        "description": "Credenciales de acceso"
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Token JWT firmado con HS256",
+            "example": "eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJwZXRzYWx1ZC1iYWNrZW5kIn0.firma"
+          },
+          "tipo": {
+            "type": "string",
+            "description": "Tipo de token",
+            "example": "Bearer"
+          },
+          "expiraEnSegundos": {
+            "type": "integer",
+            "description": "Segundos de vigencia",
+            "format": "int64",
+            "example": 3600
+          },
+          "usuarioId": {
+            "type": "integer",
+            "description": "Id del usuario",
+            "format": "int64",
+            "example": 1
+          },
+          "email": {
+            "type": "string",
+            "description": "Email",
+            "example": "admin@petsalud.cl"
+          },
+          "rol": {
+            "type": "string",
+            "description": "Rol",
+            "example": "ADMIN"
+          }
+        },
+        "description": "Token de acceso emitido tras un login correcto"
+      },
+      "RepresentationModelObject": {
+        "type": "object",
+        "properties": {
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelUsuario": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "usuarios": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelUsuario"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "EntityModelMisDatosResponse": {
+        "type": "object",
+        "properties": {
+          "usuario": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "mascotas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Mascota"
+            }
+          },
+          "fechaConsentimiento": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fechaExportacion": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "nota": {
+            "type": "string"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelMascota": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "mascotas": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "UsuarioAutenticado": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "email": {
+            "type": "string"
+          },
+          "rol": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "description": "Momento del error",
+            "example": "2026-12-20T10:31:02.123"
+          },
+          "status": {
+            "type": "integer",
+            "description": "Código HTTP",
+            "format": "int32",
+            "example": 404
+          },
+          "error": {
+            "type": "string",
+            "description": "Nombre del código HTTP",
+            "example": "Not Found"
+          },
+          "mensaje": {
+            "type": "string",
+            "description": "Detalle del error",
+            "example": "Cita no encontrada"
+          }
+        },
+        "description": "Respuesta de error"
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "href": {
+            "type": "string"
+          },
+          "hreflang": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "deprecation": {
+            "type": "string"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "templated": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "description": "Token obtenido en POST /api/auth/login. En Swagger: Authorize y pegar solo el token.",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

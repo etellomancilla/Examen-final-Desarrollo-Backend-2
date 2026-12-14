@@ -24,17 +24,17 @@ import static com.petsalud.common.web.EnlacesGateway.enlace;
 @Tag(name = "Inicio", description = "Punto de entrada de la API con enlaces a los recursos de todos los microservicios")
 public class ApiRootController {
 
-    @Operation(summary = "Punto de entrada de la API", description = "Público. Sin token muestra login, registro y documentación; con token agrega los recursos permitidos al rol.")
+    @Operation(summary = "Punto de entrada de la API", description = "Público. Sin token muestra login, registro, catálogo, sucursales y documentación; con token agrega los recursos permitidos al rol.")
     @SecurityRequirements
     @ApiResponses({@ApiResponse(responseCode = "200", description = "Enlaces a los recursos disponibles")})
     @GetMapping
     public ResponseEntity<RepresentationModel<?>> raiz() {
         RepresentationModel<?> raiz = new RepresentationModel<>();
         raiz.add(enlace("/api", "self"), enlace("/api/auth/login", "login"), enlace("/api/usuarios/registro", "registro"),
-                enlace("/swagger-ui.html", "swagger-ui"));
+                enlace("/swagger-ui.html", "swagger-ui"), enlace("/api/productos", "productos"),
+                enlace("/api/sucursales", "sucursales"));
         Permisos.usuarioActual().ifPresent(u -> {
-            raiz.add(enlace("/api/auth/me", "usuario-actual"), enlace("/api/productos", "productos"),
-                    enlace("/api/sucursales", "sucursales"));
+            raiz.add(enlace("/api/auth/me", "usuario-actual"));
             if (Roles.CLIENTE.equals(u.rol())) {
                 raiz.add(enlace("/api/mascotas/propietario/" + u.id(), "mis-mascotas"),
                         enlace("/api/citas/cliente/" + u.id(), "mis-citas"),

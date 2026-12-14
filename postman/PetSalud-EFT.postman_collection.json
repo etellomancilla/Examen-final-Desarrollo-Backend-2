@@ -1,0 +1,1830 @@
+{
+  "info": {
+    "name": "PetSalud - Examen final (vía API Gateway)",
+    "description": "Recorrido de punta a punta por los 4 microservicios a través del API Gateway (http://localhost:8080). Requiere los servicios en ejecución con los datos de demostración (./iniciar-todo.sh). Cada ejecución registra un cliente nuevo, por lo que se puede repetir.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. Gateway y documentación",
+      "item": [
+        {
+          "name": "GET /api sin sesión (punto de entrada HATEOAS)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Enlaces públicos: login, registro, catálogo, sucursales y Swagger\", () => pm.expect(json._links).to.include.keys(\"login\",\"registro\",\"productos\",\"sucursales\",\"swagger-ui\"));",
+                  "pm.test(\"Los enlaces apuntan al gateway\", () => pm.expect(json._links.self.href).to.eql(pm.collectionVariables.get(\"baseUrl\") + \"/api\"));",
+                  "pm.test(\"El gateway agrega X-Correlation-Id\", () => pm.expect(pm.response.headers.get(\"X-Correlation-Id\")).to.have.length.above(10));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Swagger UI unificado: 4 contratos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/v3/api-docs/swagger-config"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Lista los 4 microservicios\", () => pm.expect(json.urls.map(u => u.name)).to.have.members([\"ms-usuarios\",\"ms-clinica\",\"ms-comercial\",\"ms-fidelizacion\"]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Contrato OpenAPI de ms-clinica (vía gateway)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/docs/clinica/v3/api-docs"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"OpenAPI 3 con JWT y servidor = gateway\", () => { pm.expect(json.openapi).to.match(/^3\\./); pm.expect(json.components.securitySchemes.bearerAuth.scheme).to.eql(\"bearer\"); pm.expect(json.servers[0].url).to.eql(\"http://localhost:8080\"); });",
+                  "pm.test(\"Documenta agenda, historial y recordatorios\", () => [\"/api/citas\",\"/api/veterinarios/{veterinarioId}/disponibilidad\",\"/api/expedientes/mascota/{mascotaId}\",\"/api/recordatorios/ejecutar\"].forEach(p => pm.expect(json.paths).to.have.property(p)));",
+                  "pm.test(\"No publica rutas internas\", () => Object.keys(json.paths).forEach(p => pm.expect(p).to.not.include(\"/internal\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Catálogo público (ms-comercial)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/productos?categoria=MEDICAMENTOS"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Solo medicamentos, sin acciones de gestión\", () => json._embedded.productos.forEach(p => { pm.expect(p.categoria).to.eql(\"MEDICAMENTOS\"); pm.expect(p._links).to.not.have.property(\"actualizar\"); }));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sucursales: RM y Valparaíso",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sucursales"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"4 sucursales en 2 regiones\", () => { const s = json._embedded.sucursales; pm.expect(s).to.have.length(4); pm.expect([...new Set(s.map(x => x.region))]).to.have.members([\"Metropolitana\",\"Valparaíso\"]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Autenticación y registro con consentimiento",
+      "item": [
+        {
+          "name": "Login ADMIN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@petsalud.cl\",\n  \"password\": \"{{claveAdmin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Entrega un JWT Bearer\", () => { pm.expect(json.tipo).to.eql(\"Bearer\"); pm.expect(json.token.split(\".\")).to.have.length(3); });",
+                  "pm.collectionVariables.set(\"tokenAdmin\", json.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login VETERINARIO",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"vet@petsalud.cl\",\n  \"password\": \"{{claveVet}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Entrega un JWT Bearer\", () => { pm.expect(json.tipo).to.eql(\"Bearer\"); pm.expect(json.token.split(\".\")).to.have.length(3); });",
+                  "pm.collectionVariables.set(\"tokenVet\", json.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login RECEPCIONISTA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"recepcion@petsalud.cl\",\n  \"password\": \"{{claveRecepcion}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Entrega un JWT Bearer\", () => { pm.expect(json.tipo).to.eql(\"Bearer\"); pm.expect(json.token.split(\".\")).to.have.length(3); });",
+                  "pm.collectionVariables.set(\"tokenRecepcion\", json.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login ENCARGADO_INVENTARIO",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"inventario@petsalud.cl\",\n  \"password\": \"{{claveInventario}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Entrega un JWT Bearer\", () => { pm.expect(json.tipo).to.eql(\"Bearer\"); pm.expect(json.token.split(\".\")).to.have.length(3); });",
+                  "pm.collectionVariables.set(\"tokenInventario\", json.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login con clave incorrecta -> 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@petsalud.cl\",\n  \"password\": \"otra-clave\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Error uniforme (ErrorResponse)\", () => { pm.expect(json.status).to.eql(401); pm.expect(json.mensaje).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registro sin aceptar la política de privacidad -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/usuarios/registro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"cliente{{sufijo}}@mail.cl\",\n  \"password\": \"ClaveCliente2026\",\n  \"nombre\": \"Valentina\",\n  \"aceptaPoliticaPrivacidad\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"sufijo\", Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Error uniforme (ErrorResponse)\", () => { pm.expect(json.status).to.eql(400); pm.expect(json.mensaje).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registro de CLIENTE con consentimiento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/usuarios/registro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"cliente{{sufijo}}@mail.cl\",\n  \"password\": \"ClaveCliente2026\",\n  \"nombre\": \"Valentina\",\n  \"apellido\": \"Morales\",\n  \"telefono\": \"+56911112222\",\n  \"aceptaPoliticaPrivacidad\": true,\n  \"recibirPromociones\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Queda como CLIENTE, con fecha de consentimiento y sin contraseña\", () => { pm.expect(json.rol).to.eql(\"CLIENTE\"); pm.expect(json.fechaConsentimiento).to.be.a(\"string\"); pm.expect(json).to.not.have.property(\"password\"); });",
+                  "pm.collectionVariables.set(\"clienteId\", json.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login CLIENTE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"cliente{{sufijo}}@mail.cl\",\n  \"password\": \"ClaveCliente2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set(\"tokenCliente\", json.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api con sesión de CLIENTE: enlaces a sus recursos en todos los servicios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"mis-mascotas, mis-citas, mis-compras, mis-puntos y mis-datos\", () => pm.expect(json._links).to.include.keys(\"mis-mascotas\",\"mis-citas\",\"mis-compras\",\"mis-puntos\",\"mis-datos-personales\"));",
+                  "pm.test(\"No ofrece enlaces de gestión\", () => pm.expect(json._links).to.not.have.any.keys(\"usuarios\",\"alertas-stock\",\"reportes\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Seguridad: JWT, roles y datos de otros",
+      "item": [
+        {
+          "name": "Sin token -> 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/citas"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Error uniforme (ErrorResponse)\", () => { pm.expect(json.status).to.eql(401); pm.expect(json.mensaje).to.be.a(\"string\"); });",
+                  "pm.test(\"WWW-Authenticate: Bearer\", () => pm.expect(pm.response.headers.get(\"WWW-Authenticate\")).to.include(\"Bearer\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Token manipulado -> 401",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.firma-falsa"
+              }
+            ],
+            "url": "{{baseUrl}}/api/ventas/cliente/5"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Error uniforme (ErrorResponse)\", () => { pm.expect(json.status).to.eql(401); pm.expect(json.mensaje).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CLIENTE lista usuarios -> 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/usuarios"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", () => pm.response.to.have.status(403));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Error uniforme (ErrorResponse)\", () => { pm.expect(json.status).to.eql(403); pm.expect(json.mensaje).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CLIENTE ve la mascota de otro cliente -> 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/mascotas/3"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", () => pm.response.to.have.status(403));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Error uniforme (ErrorResponse)\", () => { pm.expect(json.status).to.eql(403); pm.expect(json.mensaje).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CLIENTE ve las compras de otro cliente -> 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/ventas/cliente/5"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", () => pm.response.to.have.status(403));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Error uniforme (ErrorResponse)\", () => { pm.expect(json.status).to.eql(403); pm.expect(json.mensaje).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RECEPCIONISTA lee el historial médico -> 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenRecepcion}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/expedientes/mascota/1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", () => pm.response.to.have.status(403));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Error uniforme (ErrorResponse)\", () => { pm.expect(json.status).to.eql(403); pm.expect(json.mensaje).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ruta interna entre servicios no publicada en el gateway -> 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/internal/usuarios/1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Mascotas y citas según disponibilidad",
+      "item": [
+        {
+          "name": "CLIENTE registra su mascota",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/mascotas/propietario/{{clienteId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Canela\",\n  \"especie\": \"Perro\",\n  \"raza\": \"Golden Retriever\",\n  \"fechaNacimiento\": \"2023-03-15\",\n  \"sexo\": \"H\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Enlaces a citas, historial y agendar\", () => pm.expect(json._links).to.include.keys(\"citas\",\"historial-clinico\",\"agendar-cita\"));",
+                  "pm.collectionVariables.set(\"mascotaId\", json.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Disponibilidad del veterinario",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/veterinarios/2/disponibilidad?fecha={{fechaAgenda}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = new Date(); d.setDate(d.getDate() + 7); if (d.getDay() === 0) d.setDate(d.getDate() + 1);",
+                  "pm.collectionVariables.set(\"fechaAgenda\", d.toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Hay bloques libres y enlace para agendar\", () => { pm.expect(json.bloquesLibres.length).to.be.above(0); pm.expect(json._links).to.have.property(\"agendar-cita\"); });",
+                  "pm.collectionVariables.set(\"fechaHoraCita\", pm.collectionVariables.get(\"fechaAgenda\") + \"T\" + json.bloquesLibres[0] + \":00\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CLIENTE agenda una vacunación en el primer bloque libre",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/citas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mascotaId\": {{mascotaId}},\n  \"veterinarioId\": 2,\n  \"sucursalId\": 2,\n  \"fechaHora\": \"{{fechaHoraCita}}\",\n  \"tipoServicio\": \"VACUNACION\",\n  \"motivo\": \"Vacuna óctuple anual\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Cita AGENDADA del cliente autenticado\", () => { pm.expect(json.estado).to.eql(\"AGENDADA\"); pm.expect(json.clienteId).to.eql(pm.collectionVariables.get(\"clienteId\")); });",
+                  "pm.test(\"Location y enlaces: mascota (ms-usuarios), historial y cancelar\", () => { pm.expect(pm.response.headers.get(\"Location\")).to.eql(json._links.self.href); pm.expect(json._links).to.include.keys(\"mascota\",\"historial-clinico\",\"cancelar\"); pm.expect(json._links).to.not.have.property(\"completar\"); });",
+                  "pm.collectionVariables.set(\"citaId\", json.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mismo veterinario y horario -> 409 (sin doble reserva)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenRecepcion}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/citas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mascotaId\": 1,\n  \"veterinarioId\": 2,\n  \"sucursalId\": 1,\n  \"fechaHora\": \"{{fechaHoraCita}}\",\n  \"tipoServicio\": \"CONSULTA_GENERAL\",\n  \"motivo\": \"Control\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Error uniforme (ErrorResponse)\", () => { pm.expect(json.status).to.eql(409); pm.expect(json.mensaje).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fuera del horario de atención -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/citas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mascotaId\": {{mascotaId}},\n  \"veterinarioId\": 2,\n  \"sucursalId\": 1,\n  \"fechaHora\": \"{{fechaAgenda}}T20:00:00\",\n  \"tipoServicio\": \"CONTROL\",\n  \"motivo\": \"Control\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Error uniforme (ErrorResponse)\", () => { pm.expect(json.status).to.eql(400); pm.expect(json.mensaje).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "VETERINARIO ve la cita con las acciones clínicas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenVet}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/citas/{{citaId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Puede completar y registrar la atención; no cancelar\", () => { pm.expect(json._links).to.include.keys(\"completar\",\"registrar-atencion\"); pm.expect(json._links).to.not.have.property(\"cancelar\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "VETERINARIO registra la vacuna en el historial",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenVet}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/expedientes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mascotaId\": {{mascotaId}},\n  \"tipo\": \"VACUNACION\",\n  \"descripcion\": \"Vacuna óctuple, lote OC-5521\",\n  \"proximoControl\": \"2027-12-01\",\n  \"citaId\": {{citaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Firmado por el veterinario autenticado\", () => pm.expect(json.veterinarioId).to.eql(2));",
+                  "pm.test(\"No expone el id del dueño\", () => pm.expect(json).to.not.have.property(\"clienteId\"));",
+                  "pm.test(\"Enlaces a la cita y al historial de vacunas\", () => pm.expect(json._links).to.include.keys(\"cita\",\"historial-vacunacion\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vacuna sin fecha de próxima dosis -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenVet}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/expedientes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mascotaId\": {{mascotaId}},\n  \"tipo\": \"VACUNACION\",\n  \"descripcion\": \"Antirrábica\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Error uniforme (ErrorResponse)\", () => { pm.expect(json.status).to.eql(400); pm.expect(json.mensaje).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "VETERINARIO completa la cita: puntos por servicio",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenVet}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/citas/{{citaId}}/estado?estado=COMPLETADA"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"COMPLETADA y puntos acreditados en ms-fidelizacion\", () => { pm.expect(json.estado).to.eql(\"COMPLETADA\"); pm.expect(json.puntosAcreditados).to.be.true; });",
+                  "pm.test(\"Ya no ofrece completar; enlaza a los puntos del cliente\", () => { pm.expect(json._links).to.not.have.property(\"completar\"); pm.expect(json._links).to.have.property(\"puntos-cliente\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Saldo del CLIENTE: 30 puntos por la vacunación",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/recompensas/usuario/{{clienteId}}/saldo"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Saldo 30\", () => pm.expect(json.saldo).to.eql(30));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Historial médico, auditoría y derecho de acceso",
+      "item": [
+        {
+          "name": "CLIENTE consulta las vacunas de su mascota",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/expedientes/mascota/{{mascotaId}}?tipo=VACUNACION"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Una vacuna registrada\", () => pm.expect(json._embedded.expedientes).to.have.length(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "ADMIN revisa la auditoría de accesos a esa mascota",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auditoria/expedientes?mascotaId={{mascotaId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Quedó registrada la creación (VETERINARIO) y la lectura (CLIENTE)\", () => { const a = json._embedded.accesos.map(x => x.rol + \":\" + x.accion); pm.expect(a).to.include(\"VETERINARIO:CREACION\"); pm.expect(a).to.include(\"CLIENTE:LECTURA\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CLIENTE exporta sus datos personales",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/privacidad/mis-datos"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Incluye perfil, mascotas y fecha de consentimiento\", () => { pm.expect(json.usuario.id).to.eql(pm.collectionVariables.get(\"clienteId\")); pm.expect(json.mascotas).to.have.length(1); pm.expect(json.fechaConsentimiento).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Comercial: stock por sucursal, ventas y reposición automática",
+      "item": [
+        {
+          "name": "ENCARGADO crea un producto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenInventario}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/productos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Shampoo dermatológico {{sufijo}}\",\n  \"descripcion\": \"Para pieles sensibles\",\n  \"marca\": \"VetFarma\",\n  \"categoria\": \"MEDICAMENTOS\",\n  \"precio\": 9990,\n  \"proveedorId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set(\"productoId\", json.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "ENCARGADO lo agrega a Providencia: stock 10, umbral 8",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenInventario}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/inventario",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productoId\": {{productoId}},\n  \"sucursalId\": 2,\n  \"stock\": 10,\n  \"umbralMinimo\": 8,\n  \"cantidadReposicion\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Sobre el umbral\", () => pm.expect(json.bajoUmbral).to.be.false);",
+                  "pm.collectionVariables.set(\"inventarioId\", json.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CLIENTE consulta en qué sucursales hay stock",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/inventario/producto/{{productoId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Stock 10 en Providencia\", () => { const i = json._embedded.inventarios[0]; pm.expect(i.sucursal.nombre).to.include(\"Providencia\"); pm.expect(i.stock).to.eql(10); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Compra que supera el stock -> 409 (no se descuenta nada)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/ventas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sucursalId\": 2,\n  \"items\": [\n    {\n      \"productoId\": 1,\n      \"cantidad\": 1\n    },\n    {\n      \"productoId\": {{productoId}},\n      \"cantidad\": 50\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Error uniforme (ErrorResponse)\", () => { pm.expect(json.status).to.eql(409); pm.expect(json.mensaje).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CLIENTE compra 3 unidades",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/ventas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sucursalId\": 2,\n  \"items\": [\n    {\n      \"productoId\": {{productoId}},\n      \"cantidad\": 3\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Total $29.970 y 29 puntos acreditados\", () => { pm.expect(json.total).to.eql(29970); pm.expect(json.puntosGanados).to.eql(29); pm.expect(json.puntosAcreditados).to.be.true; });",
+                  "pm.test(\"Enlaces a sus compras y a su saldo\", () => pm.expect(json._links).to.include.keys(\"compras-cliente\",\"puntos-cliente\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stock quedó en 7: bajo el umbral",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenInventario}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/inventario/{{inventarioId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Stock 7, alerta activa y enlace a pedidos pendientes\", () => { pm.expect(json.stock).to.eql(7); pm.expect(json.bajoUmbral).to.be.true; pm.expect(json._links).to.have.property(\"pedidos-pendientes\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Se generó la orden de compra automática al proveedor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenInventario}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pedidos?estado=PENDIENTE"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "const p = json._embedded.pedidos.find(x => x.producto.id === pm.collectionVariables.get(\"productoId\"));",
+                  "pm.test(\"Pedido automático de 30 unidades a VetFarma\", () => { pm.expect(p.automatico).to.be.true; pm.expect(p.cantidad).to.eql(30); pm.expect(p.proveedor.nombre).to.include(\"VetFarma\"); });",
+                  "pm.collectionVariables.set(\"pedidoId\", p.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "ENCARGADO recibe el pedido: stock repuesto",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenInventario}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}/recepcion"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"RECIBIDO y sin acciones pendientes\", () => { pm.expect(json.estado).to.eql(\"RECIBIDO\"); pm.expect(json._links).to.not.have.property(\"recibir\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stock final 37",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenInventario}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/inventario/{{inventarioId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"7 + 30 = 37\", () => pm.expect(json.stock).to.eql(37));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recibir de nuevo el mismo pedido -> 409",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenInventario}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}/recepcion"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Error uniforme (ErrorResponse)\", () => { pm.expect(json.status).to.eql(409); pm.expect(json.mensaje).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Fidelización: puntos, canje y campañas",
+      "item": [
+        {
+          "name": "Movimientos del CLIENTE: servicio y compra",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/recompensas/usuario/{{clienteId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Puntos por servicio (cita) y por compra (venta)\", () => pm.expect(json._embedded.recompensas.map(r => r.origen)).to.have.members([\"SERVICIO\",\"COMPRA\"]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CLIENTE canjea 50 puntos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/recompensas/usuario/{{clienteId}}/canje",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"puntos\": 50,\n  \"descripcion\": \"Descuento en peluquería\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Movimiento de CANJE\", () => pm.expect(json.tipo).to.eql(\"CANJE\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Canjear más que el saldo -> 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/recompensas/usuario/{{clienteId}}/canje",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"puntos\": 5000,\n  \"descripcion\": \"Exceso\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Error uniforme (ErrorResponse)\", () => { pm.expect(json.status).to.eql(409); pm.expect(json.mensaje).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "ADMIN lanza una campaña de adopción",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/notificaciones/campanias",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"CAMPANIA_ADOPCION\",\n  \"titulo\": \"Jornada de adopción en Viña del Mar\",\n  \"mensaje\": \"Este sábado de 10:00 a 14:00 en nuestra sucursal de Av. Libertad\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Llega solo a quienes aceptan promociones\", () => pm.expect(json.destinatarios).to.be.above(0));",
+                  "pm.collectionVariables.set(\"destinatariosCampania\", json.destinatarios);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pedro se opuso a promociones: no recibió la campaña",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/notificaciones/usuario/6"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Sin notificaciones de CAMPANIA_ADOPCION\", () => pm.expect((json._embedded ? json._embedded.notificaciones : []).filter(n => n.tipo === \"CAMPANIA_ADOPCION\")).to.have.length(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "ADMIN ejecuta los recordatorios automáticos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/recordatorios/ejecutar"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Devuelve el resumen\", () => pm.expect(json).to.have.all.keys(\"citasRecordadas\",\"controlesRecordados\",\"puntosReintentados\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Reportes de gestión",
+      "item": [
+        {
+          "name": "Productos más vendidos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reportes/productos-mas-vendidos?limite=5"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Ranking ordenado por unidades\", () => { const u = json._embedded.productos.map(p => p.unidades); pm.expect(u).to.eql([...u].sort((a, b) => b - a)); });",
+                  "pm.test(\"Enlaza al reporte de servicios de ms-clinica\", () => pm.expect(json._links).to.have.property(\"servicios-mas-solicitados\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tendencia de ventas por mes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reportes/ventas-por-mes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Serie con año, mes, ventas y monto\", () => pm.expect(json._embedded.meses[0]).to.include.keys(\"anio\",\"mes\",\"ventas\",\"monto\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Servicios veterinarios más solicitados (ms-clinica)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reportes/servicios-mas-solicitados"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Incluye vacunación\", () => pm.expect(json._embedded.servicios.map(s => s.servicio)).to.include(\"VACUNACION\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RECEPCIONISTA no ve reportes -> 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenRecepcion}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reportes/ventas-por-mes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", () => pm.response.to.have.status(403));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Error uniforme (ErrorResponse)\", () => { pm.expect(json.status).to.eql(403); pm.expect(json.mensaje).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Ley de datos: rectificación, oposición y supresión",
+      "item": [
+        {
+          "name": "CLIENTE se opone a promociones y corrige su teléfono",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/privacidad/mis-datos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefono\": \"+56933334444\",\n  \"recibirPromociones\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Datos rectificados\", () => { pm.expect(json.telefono).to.eql(\"+56933334444\"); pm.expect(json.recibirPromociones).to.be.false; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CLIENTE solicita la supresión de su cuenta",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCliente}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/privacidad/mi-cuenta"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ya no puede iniciar sesión -> 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"cliente{{sufijo}}@mail.cl\",\n  \"password\": \"ClaveCliente2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Error uniforme (ErrorResponse)\", () => { pm.expect(json.status).to.eql(401); pm.expect(json.mensaje).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "claveAdmin",
+      "value": "Admin2026!"
+    },
+    {
+      "key": "claveVet",
+      "value": "Vet2026!"
+    },
+    {
+      "key": "claveRecepcion",
+      "value": "Recepcion2026!"
+    },
+    {
+      "key": "claveInventario",
+      "value": "Inventario2026!"
+    }
+  ]
+}

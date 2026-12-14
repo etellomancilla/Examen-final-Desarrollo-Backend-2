@@ -154,7 +154,7 @@ public class CitaService {
     boolean acreditarPuntos(Cita cita) {
         try {
             fidelizacion.acreditarPuntos(cita.getClienteId(), cita.getTipoServicio().getPuntos(),
-                    "Puntos por servicio: " + cita.getTipoServicio(), "cita-" + cita.getId());
+                    "Puntos por servicio: " + cita.getTipoServicio().getNombre(), "cita-" + cita.getId());
             cita.setPuntosAcreditados(true);
         } catch (RuntimeException e) {
             log.warn("No se pudieron acreditar los puntos de la cita {}; se reintentará: {}", cita.getId(), e.getMessage());

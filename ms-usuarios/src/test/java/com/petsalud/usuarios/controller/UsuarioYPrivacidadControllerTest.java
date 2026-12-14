@@ -139,11 +139,14 @@ class UsuarioYPrivacidadControllerTest extends UsuariosWebTestBase {
     @DisplayName("GET /api (punto de entrada HATEOAS)")
     class PuntoDeEntrada {
         @Test
-        @DisplayName("Sin token: login, registro y Swagger")
+        @DisplayName("Sin token: login, registro, catálogo, sucursales y Swagger")
         void anonimo() throws Exception {
             mockMvc.perform(get("/api")).andExpect(status().isOk())
                     .andExpect(jsonPath("$._links.login.href").value("http://localhost/api/auth/login"))
                     .andExpect(jsonPath("$._links.swagger-ui").exists())
+                    .andExpect(jsonPath("$._links.productos.href").value("http://localhost/api/productos"))
+                    .andExpect(jsonPath("$._links.sucursales").exists())
+                    .andExpect(jsonPath("$._links.usuario-actual").doesNotExist())
                     .andExpect(jsonPath("$._links.citas").doesNotExist());
         }
 

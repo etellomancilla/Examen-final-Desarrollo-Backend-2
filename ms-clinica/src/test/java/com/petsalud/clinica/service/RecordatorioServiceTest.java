@@ -54,8 +54,9 @@ class RecordatorioServiceTest {
         assertThat(r.controlesRecordados()).isEqualTo(1);
         assertThat(manana.isRecordatorioEnviado()).isTrue();
         assertThat(vacuna.isRecordatorioEnviado()).isTrue();
-        verify(fidelizacion).notificar(eq(5L), eq("RECORDATORIO_CITA"), anyString(), contains("15-12-2026 10:00"));
-        verify(fidelizacion).notificar(eq(5L), eq("RECORDATORIO_SALUD"), eq("Próxima vacunacion"), anyString());
+        verify(fidelizacion).notificar(eq(5L), eq("RECORDATORIO_CITA"), anyString(), eq("Tienes una cita de consulta general el 15-12-2026 10:00"));
+        verify(fidelizacion).notificar(eq(5L), eq("RECORDATORIO_SALUD"), eq("Se acerca la próxima vacuna"),
+                eq("Corresponde la próxima vacuna (Antirrábica) el 15-12-2027"));
     }
 
     @Test

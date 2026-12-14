@@ -1,0 +1,1477 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "ms-fidelizacion · Puntos y notificaciones",
+    "description": "Programa de puntos por compras y servicios, canje, notificaciones, recordatorios y campañas (respeta la oposición a promociones).",
+    "contact": {
+      "name": "Equipo PetSalud: Enrique Tello y Felipe Bustamante"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "API Gateway (punto único de entrada)"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Notificaciones",
+      "description": "Recordatorios de salud y citas, promociones, campañas de adopción y eventos"
+    },
+    {
+      "name": "Recompensas",
+      "description": "Programa de puntos: acumulación por compras y servicios, saldo, canje y bonificaciones"
+    }
+  ],
+  "paths": {
+    "/api/notificaciones/{id}/leida": {
+      "put": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Marcar una notificación como leída",
+        "description": "Un CLIENTE solo puede marcar las suyas.",
+        "operationId": "marcarLeida",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notificación marcada",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recompensas/usuario/{usuarioId}/canje": {
+      "post": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Canjear puntos",
+        "description": "Descuenta puntos del saldo. Un CLIENTE solo canjea los suyos.",
+        "operationId": "canjear",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 5
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CanjeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "409": {
+            "description": "Saldo insuficiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 409,
+                  "error": "Conflict",
+                  "mensaje": "Saldo insuficiente"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Los puntos deben ser mayores a 0",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Los puntos deben ser mayores a 0"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Canje registrado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recompensas/usuario/{usuarioId}/bonificacion": {
+      "post": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Bonificar puntos a un cliente",
+        "description": "Solo ADMIN. Valida en ms-usuarios que el cliente esté activo.",
+        "operationId": "bonificar",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 5
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BonificacionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Puntos inválidos o cliente inactivo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Puntos inválidos o cliente inactivo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El cliente no existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "El cliente no existe"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Puntos agregados",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ms-usuarios no disponible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 503,
+                  "error": "Service Unavailable",
+                  "mensaje": "ms-usuarios no disponible"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificaciones/usuario/{usuarioId}": {
+      "get": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Ver las notificaciones de un usuario",
+        "description": "Un CLIENTE solo ve las suyas. Con noLeidas=true filtra las pendientes.",
+        "operationId": "deUsuario",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 5
+          },
+          {
+            "name": "noLeidas",
+            "in": "query",
+            "description": "Solo no leídas",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "example": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notificaciones del usuario",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Enviar una notificación a un usuario",
+        "description": "Recepción, veterinarios o ADMIN.",
+        "operationId": "enviar",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 5
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificacionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Notificación enviada",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Falta el tipo o el título",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Falta el tipo o el título"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificaciones/campanias": {
+      "get": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Listar campañas enviadas",
+        "description": "Solo ADMIN.",
+        "operationId": "listarCampanias",
+        "responses": {
+          "200": {
+            "description": "Campañas",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCampania"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Lanzar una campaña",
+        "description": "Solo ADMIN. Envía la notificación a todos los clientes activos; las promociones, campañas de adopción y eventos solo llegan a quienes aceptan recibirlas.",
+        "operationId": "lanzarCampania",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificacionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Falta el tipo o el título",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Falta el tipo o el título"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ms-usuarios no disponible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 503,
+                  "error": "Service Unavailable",
+                  "mensaje": "ms-usuarios no disponible"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Campaña enviada, con el número de destinatarios",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCampania"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recompensas": {
+      "get": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Listar todos los movimientos de puntos",
+        "description": "Solo ADMIN.",
+        "operationId": "listarRecompensas",
+        "responses": {
+          "200": {
+            "description": "Colección de movimientos",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recompensas/{id}": {
+      "get": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Obtener un movimiento de puntos",
+        "operationId": "obtenerMovimiento",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Movimiento, con enlace a la venta o cita que lo originó",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recompensas/usuario/{usuarioId}": {
+      "get": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Ver los movimientos de puntos de un cliente",
+        "description": "Un CLIENTE solo ve los suyos.",
+        "operationId": "movimientos",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 5
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Movimientos del cliente, del más reciente al más antiguo",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recompensas/usuario/{usuarioId}/saldo": {
+      "get": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Consultar el saldo de puntos",
+        "description": "Incluye la acción 'canjear' si hay puntos disponibles.",
+        "operationId": "saldo",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 5
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Saldo del cliente",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelSaldoPuntos"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificaciones/{id}": {
+      "get": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Obtener una notificación",
+        "operationId": "obtenerNotificacion",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notificación; incluye 'marcar-leida' si está pendiente",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Eliminar una notificación",
+        "description": "Solo ADMIN.",
+        "operationId": "eliminarNotificacion",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Eliminada"
+          },
+          "404": {
+            "description": "No existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EntityModelNotificacion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "example": 4
+          },
+          "usuarioId": {
+            "type": "integer",
+            "description": "Destinatario",
+            "format": "int64",
+            "readOnly": true,
+            "example": 5
+          },
+          "tipo": {
+            "type": "string",
+            "example": "RECORDATORIO_SALUD",
+            "enum": [
+              "PROMOCION",
+              "CAMPANIA_ADOPCION",
+              "EVENTO",
+              "RECORDATORIO_CITA",
+              "RECORDATORIO_SALUD",
+              "SISTEMA"
+            ]
+          },
+          "titulo": {
+            "type": "string",
+            "example": "Vacuna antirrábica pendiente"
+          },
+          "mensaje": {
+            "type": "string",
+            "example": "A Firulais le corresponde su refuerzo de vacuna antirrábica el 2027-01-10"
+          },
+          "fecha": {
+            "type": "string",
+            "readOnly": true,
+            "example": "2026-12-19T09:00:00"
+          },
+          "leida": {
+            "type": "boolean",
+            "readOnly": true,
+            "example": false
+          },
+          "campaniaId": {
+            "type": "integer",
+            "description": "Campaña que la originó, si corresponde",
+            "format": "int64",
+            "readOnly": true,
+            "example": 2
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "Links": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/Link"
+        }
+      },
+      "CanjeRequest": {
+        "required": [
+          "puntos"
+        ],
+        "type": "object",
+        "properties": {
+          "puntos": {
+            "type": "integer",
+            "description": "Puntos a canjear (mayor a 0 y no más que el saldo)",
+            "format": "int32",
+            "example": 100
+          },
+          "descripcion": {
+            "type": "string",
+            "example": "Descuento de $5.000 en la próxima consulta"
+          }
+        },
+        "description": "Datos para canjear puntos"
+      },
+      "EntityModelRecompensa": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "example": 12
+          },
+          "usuarioId": {
+            "type": "integer",
+            "description": "Cliente dueño de los puntos",
+            "format": "int64",
+            "example": 5
+          },
+          "puntos": {
+            "type": "integer",
+            "description": "Cantidad de puntos (siempre positiva; el tipo indica si suma o resta)",
+            "format": "int32",
+            "example": 100
+          },
+          "tipo": {
+            "type": "string",
+            "readOnly": true,
+            "example": "ACUMULACION",
+            "enum": [
+              "ACUMULACION",
+              "CANJE"
+            ]
+          },
+          "origen": {
+            "type": "string",
+            "readOnly": true,
+            "example": "COMPRA",
+            "enum": [
+              "COMPRA",
+              "SERVICIO",
+              "BONIFICACION",
+              "CANJE"
+            ]
+          },
+          "descripcion": {
+            "type": "string",
+            "example": "Puntos por compra #12"
+          },
+          "referencia": {
+            "type": "string",
+            "description": "Referencia única del hecho que generó los puntos (evita duplicarlos si se reintenta)",
+            "readOnly": true,
+            "example": "venta-12"
+          },
+          "fecha": {
+            "type": "string",
+            "readOnly": true,
+            "example": "2026-12-20T12:00:00"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "BonificacionRequest": {
+        "required": [
+          "puntos"
+        ],
+        "type": "object",
+        "properties": {
+          "puntos": {
+            "type": "integer",
+            "format": "int32",
+            "example": 200
+          },
+          "descripcion": {
+            "type": "string",
+            "example": "Bonificación por cumpleaños de la mascota"
+          }
+        },
+        "description": "Bonificación manual de puntos"
+      },
+      "NotificacionRequest": {
+        "required": [
+          "tipo",
+          "titulo"
+        ],
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "example": "RECORDATORIO_SALUD",
+            "enum": [
+              "PROMOCION",
+              "CAMPANIA_ADOPCION",
+              "EVENTO",
+              "RECORDATORIO_CITA",
+              "RECORDATORIO_SALUD",
+              "SISTEMA"
+            ]
+          },
+          "titulo": {
+            "type": "string",
+            "example": "Control anual de Firulais"
+          },
+          "mensaje": {
+            "type": "string",
+            "example": "Te recordamos agendar el control anual de Firulais"
+          }
+        },
+        "description": "Notificación a enviar"
+      },
+      "EntityModelCampania": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "example": 2
+          },
+          "tipo": {
+            "type": "string",
+            "example": "CAMPANIA_ADOPCION",
+            "enum": [
+              "PROMOCION",
+              "CAMPANIA_ADOPCION",
+              "EVENTO",
+              "RECORDATORIO_CITA",
+              "RECORDATORIO_SALUD",
+              "SISTEMA"
+            ]
+          },
+          "titulo": {
+            "type": "string",
+            "example": "Jornada de adopción en Providencia"
+          },
+          "mensaje": {
+            "type": "string",
+            "example": "Este sábado 20 de diciembre te esperamos de 10:00 a 14:00 en nuestra sucursal Providencia"
+          },
+          "destinatarios": {
+            "type": "integer",
+            "description": "Clientes que la recibieron",
+            "format": "int32",
+            "readOnly": true,
+            "example": 1
+          },
+          "fecha": {
+            "type": "string",
+            "readOnly": true,
+            "example": "2026-12-14T10:00:00"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelRecompensa": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "recompensas": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "EntityModelSaldoPuntos": {
+        "type": "object",
+        "properties": {
+          "usuarioId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 5
+          },
+          "puntosAcumulados": {
+            "type": "integer",
+            "description": "Puntos acumulados por compras, servicios y bonificaciones",
+            "format": "int32",
+            "example": 350
+          },
+          "puntosCanjeados": {
+            "type": "integer",
+            "format": "int32",
+            "example": 100
+          },
+          "saldo": {
+            "type": "integer",
+            "description": "Puntos disponibles",
+            "format": "int32",
+            "example": 250
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelNotificacion": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "notificaciones": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelCampania": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "campanias": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelCampania"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "description": "Momento del error",
+            "example": "2026-12-20T10:31:02.123"
+          },
+          "status": {
+            "type": "integer",
+            "description": "Código HTTP",
+            "format": "int32",
+            "example": 404
+          },
+          "error": {
+            "type": "string",
+            "description": "Nombre del código HTTP",
+            "example": "Not Found"
+          },
+          "mensaje": {
+            "type": "string",
+            "description": "Detalle del error",
+            "example": "Cita no encontrada"
+          }
+        },
+        "description": "Respuesta de error"
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "href": {
+            "type": "string"
+          },
+          "hreflang": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "deprecation": {
+            "type": "string"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "templated": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "description": "Token obtenido en POST /api/auth/login. En Swagger: Authorize y pegar solo el token.",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

@@ -29,6 +29,7 @@ public class RecordatorioService {
 
     private static final Logger log = LoggerFactory.getLogger(RecordatorioService.class);
     private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+    private static final DateTimeFormatter DIA = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
     private final CitaRepository citas;
     private final ExpedienteMedicoRepository expedientes;
@@ -58,7 +59,7 @@ public class RecordatorioService {
         int citasRecordadas = 0;
         for (Cita c : citas.findByEstadoAndRecordatorioEnviadoFalseAndFechaHoraBetween(EstadoCita.AGENDADA, ahora, ahora.plusHours(24))) {
             if (enviar(c.getClienteId(), "RECORDATORIO_CITA", "Recordatorio de cita",
-                    "Tienes una cita de " + c.getTipoServicio() + " el " + c.getFechaHora().format(FORMATO))) {
+                    "Tienes una cita de " + c.getTipoServicio().getNombre().toLowerCase() + " el " + c.getFechaHora().format(FORMATO))) {
                 c.setRecordatorioEnviado(true);
                 citas.save(c);
                 citasRecordadas++;
@@ -67,8 +68,8 @@ public class RecordatorioService {
         int controles = 0;
         LocalDate hoy = ahora.toLocalDate();
         for (ExpedienteMedico e : expedientes.findByRecordatorioEnviadoFalseAndProximoControlBetween(hoy, hoy.plusDays(7))) {
-            if (enviar(e.getClienteId(), "RECORDATORIO_SALUD", "Próxima " + e.getTipo().name().toLowerCase(),
-                    "Corresponde la próxima dosis o control (" + e.getDescripcion() + ") el " + e.getProximoControl())) {
+            if (enviar(e.getClienteId(), "RECORDATORIO_SALUD", "Se acerca la próxima " + e.getTipo().getNombre(),
+                    "Corresponde la próxima " + e.getTipo().getNombre() + " (" + e.getDescripcion() + ") el " + e.getProximoControl().format(DIA))) {
                 e.setRecordatorioEnviado(true);
                 expedientes.save(e);
                 controles++;

@@ -1,0 +1,3157 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "ms-comercial · Productos, inventario y ventas",
+    "description": "Catálogo, stock por sucursal en tiempo real, ventas con integridad transaccional, órdenes de compra automáticas a proveedores y reportes de demanda y tendencias.",
+    "contact": {
+      "name": "Equipo PetSalud: Enrique Tello y Felipe Bustamante"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "API Gateway (punto único de entrada)"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Productos",
+      "description": "Catálogo de medicamentos, accesorios y alimentos"
+    },
+    {
+      "name": "Reportes comerciales",
+      "description": "Productos más demandados y tendencias de compra"
+    },
+    {
+      "name": "Ventas",
+      "description": "Compras de productos con descuento de stock por sucursal y puntos de fidelización"
+    },
+    {
+      "name": "Inventario",
+      "description": "Stock por sucursal en tiempo real, alertas y reposición automática"
+    },
+    {
+      "name": "Sucursales",
+      "description": "Sucursales de la Región Metropolitana y Valparaíso"
+    },
+    {
+      "name": "Pedidos a proveedores",
+      "description": "Órdenes de compra automáticas (stock bajo el umbral) y manuales"
+    }
+  ],
+  "paths": {
+    "/api/productos/{id}": {
+      "get": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "Obtener un producto",
+        "description": "Público. Con sesión incluye el enlace al stock por sucursal.",
+        "operationId": "obtenerProducto",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Producto",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      },
+      "put": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "Actualizar un producto",
+        "description": "ENCARGADO_INVENTARIO y ADMIN. Las ventas anteriores conservan su precio.",
+        "operationId": "actualizarProducto",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Datos inválidos"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Actualizado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "Desactivar un producto",
+        "description": "ENCARGADO_INVENTARIO y ADMIN. No se borra para no perder el historial de ventas.",
+        "operationId": "desactivarProducto",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Desactivado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pedidos/{id}/recepcion": {
+      "put": {
+        "tags": [
+          "Pedidos a proveedores"
+        ],
+        "summary": "Registrar la recepción de un pedido",
+        "description": "Suma las unidades al stock de la sucursal. ENCARGADO_INVENTARIO y ADMIN.",
+        "operationId": "recibirPedido",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pedido recibido y stock actualizado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelPedidoProveedor"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El pedido ya fue recibido o cancelado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 409,
+                  "error": "Conflict",
+                  "mensaje": "El pedido ya fue recibido o cancelado"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/{id}/umbral": {
+      "put": {
+        "tags": [
+          "Inventario"
+        ],
+        "summary": "Configurar umbral de reposición",
+        "description": "ENCARGADO_INVENTARIO y ADMIN.",
+        "operationId": "configurarUmbral",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UmbralRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Umbral actualizado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelInventario"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Valores negativos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Valores negativos"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/{id}/ajuste": {
+      "put": {
+        "tags": [
+          "Inventario"
+        ],
+        "summary": "Ajustar stock",
+        "description": "Ingreso (positivo) o merma (negativo) con motivo. Si queda bajo el umbral se genera la orden de compra. ENCARGADO_INVENTARIO y ADMIN.",
+        "operationId": "ajustarStock",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AjusteStockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Cantidad 0 o sin motivo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Cantidad 0 o sin motivo"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Stock actualizado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelInventario"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "La merma supera el stock o hubo una modificación simultánea",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 409,
+                  "error": "Conflict",
+                  "mensaje": "La merma supera el stock o hubo una modificación simultánea"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ventas": {
+      "get": {
+        "tags": [
+          "Ventas"
+        ],
+        "summary": "Listar todas las ventas",
+        "description": "RECEPCIONISTA y ADMIN.",
+        "operationId": "listarVentas",
+        "responses": {
+          "200": {
+            "description": "Ventas, de la más reciente a la más antigua",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelVenta"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Ventas"
+        ],
+        "summary": "Registrar una venta",
+        "description": "Valida el stock de todos los productos en la sucursal antes de descontar (todo o nada). Si el stock queda bajo el umbral se genera la orden de compra al proveedor. Acredita 1 punto por cada $1.000 en ms-fidelizacion. Un CLIENTE compra para sí mismo; RECEPCIONISTA y ADMIN indican el clienteId.",
+        "operationId": "registrarVenta",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VentaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "503": {
+            "description": "ms-usuarios no disponible para validar al cliente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 503,
+                  "error": "Service Unavailable",
+                  "mensaje": "ms-usuarios no disponible para validar al cliente"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stock insuficiente o compra simultánea del mismo stock",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 409,
+                  "error": "Conflict",
+                  "mensaje": "Stock insuficiente o compra simultánea del mismo stock"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Venta registrada",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelVenta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Sucursal inexistente o producto que no se vende en esa sucursal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "Sucursal inexistente o producto que no se vende en esa sucursal"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Sin productos, cantidades inválidas o comprador que no es cliente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Sin productos, cantidades inválidas o comprador que no es cliente"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/productos": {
+      "get": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "Listar el catálogo",
+        "description": "Público. Solo productos activos; filtro opcional por categoría.",
+        "operationId": "listarProductos",
+        "parameters": [
+          {
+            "name": "categoria",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "MEDICAMENTOS",
+                "ACCESORIOS",
+                "ALIMENTOS"
+              ]
+            },
+            "example": "MEDICAMENTOS"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Productos",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelProducto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Categoría inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Categoría inexistente"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      },
+      "post": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "Crear un producto",
+        "description": "ENCARGADO_INVENTARIO y ADMIN.",
+        "operationId": "crearProducto",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "El proveedor no existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "El proveedor no existe"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Creado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Nombre, categoría o precio inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Nombre, categoría o precio inválidos"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pedidos": {
+      "get": {
+        "tags": [
+          "Pedidos a proveedores"
+        ],
+        "summary": "Listar pedidos",
+        "description": "Filtro opcional por estado. ENCARGADO_INVENTARIO y ADMIN.",
+        "operationId": "listarPedidos",
+        "parameters": [
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDIENTE",
+                "RECIBIDO",
+                "CANCELADO"
+              ]
+            },
+            "example": "PENDIENTE"
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Estado inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Estado inexistente"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Pedidos, del más reciente al más antiguo",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelPedidoProveedor"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Pedidos a proveedores"
+        ],
+        "summary": "Crear un pedido manual",
+        "description": "ENCARGADO_INVENTARIO y ADMIN.",
+        "operationId": "crearPedido",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "Producto o sucursal inexistentes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "Producto o sucursal inexistentes"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Datos inválidos"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Pedido creado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelPedidoProveedor"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario": {
+      "post": {
+        "tags": [
+          "Inventario"
+        ],
+        "summary": "Agregar un producto al inventario de una sucursal",
+        "description": "ENCARGADO_INVENTARIO y ADMIN.",
+        "operationId": "registrarInventario",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InventarioRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "Producto o sucursal inexistentes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "Producto o sucursal inexistentes"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Creado; si nace bajo el umbral se genera la orden de compra",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelInventario"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ya existe en esa sucursal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 409,
+                  "error": "Conflict",
+                  "mensaje": "Ya existe en esa sucursal"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Datos inválidos"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ventas/{id}": {
+      "get": {
+        "tags": [
+          "Ventas"
+        ],
+        "summary": "Obtener una venta",
+        "description": "Un CLIENTE solo ve las suyas.",
+        "operationId": "obtenerVenta",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Venta con su detalle",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelVenta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ventas/cliente/{clienteId}": {
+      "get": {
+        "tags": [
+          "Ventas"
+        ],
+        "summary": "Compras de un cliente",
+        "description": "Un CLIENTE solo ve las suyas.",
+        "operationId": "ventasDeCliente",
+        "parameters": [
+          {
+            "name": "clienteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 5
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ventas del cliente",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelVenta"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sucursales": {
+      "get": {
+        "tags": [
+          "Sucursales"
+        ],
+        "summary": "Listar sucursales",
+        "description": "Público.",
+        "operationId": "listarSucursales",
+        "responses": {
+          "200": {
+            "description": "Sucursales",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelSucursal"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/sucursales/{id}": {
+      "get": {
+        "tags": [
+          "Sucursales"
+        ],
+        "summary": "Obtener una sucursal",
+        "description": "Público. El personal ve además el enlace a su inventario.",
+        "operationId": "obtenerSucursal",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucursal",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelSucursal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/reportes/ventas-por-sucursal": {
+      "get": {
+        "tags": [
+          "Reportes comerciales"
+        ],
+        "summary": "Ventas por sucursal",
+        "description": "Solo ADMIN.",
+        "operationId": "ventasPorSucursal",
+        "responses": {
+          "200": {
+            "description": "Ventas y monto por sucursal",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelVentasPorSucursal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reportes/ventas-por-mes": {
+      "get": {
+        "tags": [
+          "Reportes comerciales"
+        ],
+        "summary": "Tendencia de ventas por mes",
+        "description": "Cantidad de ventas y monto por mes. Solo ADMIN.",
+        "operationId": "ventasPorMes",
+        "responses": {
+          "200": {
+            "description": "Serie mensual",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelVentasPorMes"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reportes/ventas-por-categoria": {
+      "get": {
+        "tags": [
+          "Reportes comerciales"
+        ],
+        "summary": "Ventas por categoría",
+        "description": "Medicamentos, accesorios y alimentos. Solo ADMIN.",
+        "operationId": "ventasPorCategoria",
+        "responses": {
+          "200": {
+            "description": "Unidades y monto por categoría",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelVentasPorCategoria"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reportes/productos-mas-vendidos": {
+      "get": {
+        "tags": [
+          "Reportes comerciales"
+        ],
+        "summary": "Productos más vendidos",
+        "description": "Ranking por unidades vendidas. ENCARGADO_INVENTARIO y ADMIN.",
+        "operationId": "productosMasVendidos",
+        "parameters": [
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            },
+            "example": 5
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Límite fuera de rango (1 a 50)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Límite fuera de rango (1 a 50)"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Ranking",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelProductoVendido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/proveedores": {
+      "get": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "Listar proveedores",
+        "description": "ENCARGADO_INVENTARIO y ADMIN.",
+        "operationId": "listarProveedores",
+        "responses": {
+          "200": {
+            "description": "Proveedores",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelProveedor"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pedidos/{id}": {
+      "get": {
+        "tags": [
+          "Pedidos a proveedores"
+        ],
+        "summary": "Obtener un pedido",
+        "description": "ENCARGADO_INVENTARIO y ADMIN.",
+        "operationId": "obtenerPedido",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pedido",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelPedidoProveedor"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Pedidos a proveedores"
+        ],
+        "summary": "Cancelar un pedido pendiente",
+        "description": "ENCARGADO_INVENTARIO y ADMIN.",
+        "operationId": "cancelarPedido",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "409": {
+            "description": "El pedido ya fue recibido o cancelado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 409,
+                  "error": "Conflict",
+                  "mensaje": "El pedido ya fue recibido o cancelado"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Pedido cancelado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelPedidoProveedor"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/{id}": {
+      "get": {
+        "tags": [
+          "Inventario"
+        ],
+        "summary": "Obtener un registro de inventario",
+        "description": "ENCARGADO_INVENTARIO y ADMIN.",
+        "operationId": "obtenerInventario",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Registro",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelInventario"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/sucursal/{sucursalId}": {
+      "get": {
+        "tags": [
+          "Inventario"
+        ],
+        "summary": "Inventario de una sucursal",
+        "description": "ENCARGADO_INVENTARIO, RECEPCIONISTA y ADMIN.",
+        "operationId": "inventarioDeSucursal",
+        "parameters": [
+          {
+            "name": "sucursalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stock de cada producto en la sucursal",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelInventario"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "La sucursal no existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "La sucursal no existe"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/producto/{productoId}": {
+      "get": {
+        "tags": [
+          "Inventario"
+        ],
+        "summary": "Stock de un producto en todas las sucursales",
+        "description": "Cualquier usuario autenticado.",
+        "operationId": "stockPorSucursal",
+        "parameters": [
+          {
+            "name": "productoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stock por sucursal",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelInventario"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El producto no existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "El producto no existe"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/alertas": {
+      "get": {
+        "tags": [
+          "Inventario"
+        ],
+        "summary": "Alertas de stock bajo",
+        "description": "Productos bajo el umbral mínimo en cualquier sucursal. ENCARGADO_INVENTARIO y ADMIN.",
+        "operationId": "alertasDeStock",
+        "responses": {
+          "200": {
+            "description": "Registros bajo el umbral",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelInventario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ProductoRequest": {
+        "required": [
+          "categoria",
+          "nombre",
+          "precio"
+        ],
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "example": "Antiparasitario externo 10-20 kg"
+          },
+          "descripcion": {
+            "type": "string",
+            "example": "Pipeta mensual para perros medianos"
+          },
+          "marca": {
+            "type": "string",
+            "example": "VetPro"
+          },
+          "categoria": {
+            "type": "string",
+            "example": "MEDICAMENTOS",
+            "enum": [
+              "MEDICAMENTOS",
+              "ACCESORIOS",
+              "ALIMENTOS"
+            ]
+          },
+          "precio": {
+            "type": "number",
+            "example": 12990
+          },
+          "proveedorId": {
+            "type": "integer",
+            "description": "Proveedor que lo abastece",
+            "format": "int64",
+            "example": 1
+          }
+        },
+        "description": "Datos de un producto del catálogo"
+      },
+      "EntityModelProducto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "example": 1
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Alimento Premium Adulto 3 kg"
+          },
+          "descripcion": {
+            "type": "string",
+            "example": "Alimento seco para perros adultos"
+          },
+          "marca": {
+            "type": "string",
+            "example": "NutriPet"
+          },
+          "categoria": {
+            "type": "string",
+            "example": "ALIMENTOS",
+            "enum": [
+              "MEDICAMENTOS",
+              "ACCESORIOS",
+              "ALIMENTOS"
+            ]
+          },
+          "precio": {
+            "type": "number",
+            "description": "Precio unitario en pesos",
+            "example": 15990
+          },
+          "proveedor": {
+            "$ref": "#/components/schemas/Proveedor"
+          },
+          "activo": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "Links": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/Link"
+        }
+      },
+      "Producto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "example": 1
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Alimento Premium Adulto 3 kg"
+          },
+          "descripcion": {
+            "type": "string",
+            "example": "Alimento seco para perros adultos"
+          },
+          "marca": {
+            "type": "string",
+            "example": "NutriPet"
+          },
+          "categoria": {
+            "type": "string",
+            "example": "ALIMENTOS",
+            "enum": [
+              "MEDICAMENTOS",
+              "ACCESORIOS",
+              "ALIMENTOS"
+            ]
+          },
+          "precio": {
+            "type": "number",
+            "description": "Precio unitario en pesos",
+            "example": 15990
+          },
+          "proveedor": {
+            "$ref": "#/components/schemas/Proveedor"
+          },
+          "activo": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "description": "Producto del catálogo. El stock se lleva por sucursal en el inventario"
+      },
+      "Proveedor": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "example": 1
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Distribuidora VetSur SpA"
+          },
+          "rut": {
+            "type": "string",
+            "example": "76.123.456-7"
+          },
+          "email": {
+            "type": "string",
+            "example": "pedidos@vetsur.cl"
+          },
+          "telefono": {
+            "type": "string",
+            "example": "+56 2 2345 6789"
+          }
+        },
+        "description": "Proveedor al que se envían las órdenes de compra",
+        "readOnly": true
+      },
+      "EntityModelPedidoProveedor": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "example": 1
+          },
+          "producto": {
+            "$ref": "#/components/schemas/Producto"
+          },
+          "sucursal": {
+            "$ref": "#/components/schemas/Sucursal"
+          },
+          "proveedor": {
+            "$ref": "#/components/schemas/Proveedor"
+          },
+          "cantidad": {
+            "type": "integer",
+            "format": "int32",
+            "example": 30
+          },
+          "estado": {
+            "type": "string",
+            "example": "PENDIENTE",
+            "enum": [
+              "PENDIENTE",
+              "RECIBIDO",
+              "CANCELADO"
+            ]
+          },
+          "automatico": {
+            "type": "boolean",
+            "description": "true si lo generó el sistema al bajar el stock del umbral",
+            "example": true
+          },
+          "fechaCreacion": {
+            "type": "string",
+            "example": "2026-12-14T12:30:00"
+          },
+          "fechaRecepcion": {
+            "type": "string",
+            "example": "2026-12-16T09:00:00"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "Sucursal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "example": 1
+          },
+          "nombre": {
+            "type": "string",
+            "example": "PetSalud Providencia"
+          },
+          "region": {
+            "type": "string",
+            "example": "Metropolitana"
+          },
+          "comuna": {
+            "type": "string",
+            "example": "Providencia"
+          },
+          "direccion": {
+            "type": "string",
+            "example": "Av. Providencia 1234"
+          },
+          "telefono": {
+            "type": "string",
+            "example": "+56 2 2987 6543"
+          }
+        },
+        "description": "Sucursal de la clínica (Región Metropolitana y Valparaíso)"
+      },
+      "UmbralRequest": {
+        "type": "object",
+        "properties": {
+          "umbralMinimo": {
+            "type": "integer",
+            "description": "Bajo este stock se genera la orden de compra",
+            "format": "int32",
+            "example": 8
+          },
+          "cantidadReposicion": {
+            "type": "integer",
+            "description": "Unidades a pedir",
+            "format": "int32",
+            "example": 25
+          }
+        },
+        "description": "Configuración de la reposición automática"
+      },
+      "EntityModelInventario": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "example": 1
+          },
+          "producto": {
+            "$ref": "#/components/schemas/Producto"
+          },
+          "sucursal": {
+            "$ref": "#/components/schemas/Sucursal"
+          },
+          "stock": {
+            "type": "integer",
+            "description": "Unidades disponibles",
+            "format": "int32",
+            "example": 25
+          },
+          "umbralMinimo": {
+            "type": "integer",
+            "description": "Bajo este stock se genera automáticamente una orden de compra",
+            "format": "int32",
+            "example": 10
+          },
+          "cantidadReposicion": {
+            "type": "integer",
+            "description": "Unidades a pedir al proveedor en la orden automática",
+            "format": "int32",
+            "example": 30
+          },
+          "bajoUmbral": {
+            "type": "boolean",
+            "description": "El stock está bajo el umbral mínimo",
+            "readOnly": true
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "AjusteStockRequest": {
+        "required": [
+          "cantidad",
+          "motivo"
+        ],
+        "type": "object",
+        "properties": {
+          "cantidad": {
+            "type": "integer",
+            "format": "int32",
+            "example": -2
+          },
+          "motivo": {
+            "type": "string",
+            "example": "Producto vencido"
+          }
+        },
+        "description": "Ajuste manual de stock: positivo para ingresos, negativo para mermas o vencimientos"
+      },
+      "Item": {
+        "type": "object",
+        "properties": {
+          "productoId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "cantidad": {
+            "type": "integer",
+            "format": "int32",
+            "example": 2
+          }
+        },
+        "description": "Producto y cantidad"
+      },
+      "VentaRequest": {
+        "required": [
+          "items",
+          "sucursalId"
+        ],
+        "type": "object",
+        "properties": {
+          "clienteId": {
+            "type": "integer",
+            "description": "Cliente; obligatorio cuando registra la venta recepción o administración",
+            "format": "int64",
+            "example": 5
+          },
+          "sucursalId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            }
+          }
+        },
+        "description": "Venta de productos. Si compra un CLIENTE, el cliente es siempre el usuario autenticado"
+      },
+      "EntityModelVenta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "example": 1
+          },
+          "clienteId": {
+            "type": "integer",
+            "description": "Cliente (ms-usuarios)",
+            "format": "int64",
+            "example": 5
+          },
+          "registradaPor": {
+            "type": "integer",
+            "description": "Usuario que registró la venta (el propio cliente en compras en línea)",
+            "format": "int64",
+            "readOnly": true,
+            "example": 3
+          },
+          "sucursal": {
+            "$ref": "#/components/schemas/Sucursal"
+          },
+          "fecha": {
+            "type": "string",
+            "readOnly": true,
+            "example": "2026-12-14T12:30:00"
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VentaDetalle"
+            }
+          },
+          "total": {
+            "type": "number",
+            "readOnly": true,
+            "example": 31980
+          },
+          "puntosGanados": {
+            "type": "integer",
+            "description": "1 punto por cada $1.000",
+            "format": "int32",
+            "readOnly": true,
+            "example": 31
+          },
+          "puntosAcreditados": {
+            "type": "boolean",
+            "description": "Los puntos ya se acreditaron en ms-fidelizacion",
+            "readOnly": true
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "VentaDetalle": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true
+          },
+          "producto": {
+            "$ref": "#/components/schemas/Producto"
+          },
+          "cantidad": {
+            "type": "integer",
+            "format": "int32",
+            "example": 2
+          },
+          "precioUnitario": {
+            "type": "number",
+            "description": "Precio al momento de la venta (no cambia si después cambia el catálogo)",
+            "example": 15990
+          },
+          "subtotal": {
+            "type": "number",
+            "readOnly": true,
+            "example": 31980
+          }
+        },
+        "description": "Línea de una venta: producto, cantidad y precio al momento de la compra"
+      },
+      "PedidoRequest": {
+        "required": [
+          "cantidad",
+          "productoId",
+          "sucursalId"
+        ],
+        "type": "object",
+        "properties": {
+          "productoId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "sucursalId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 2
+          },
+          "cantidad": {
+            "type": "integer",
+            "format": "int32",
+            "example": 15
+          }
+        },
+        "description": "Orden de compra manual a proveedor"
+      },
+      "InventarioRequest": {
+        "required": [
+          "productoId",
+          "sucursalId"
+        ],
+        "type": "object",
+        "properties": {
+          "productoId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "sucursalId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 2
+          },
+          "stock": {
+            "type": "integer",
+            "format": "int32",
+            "example": 20
+          },
+          "umbralMinimo": {
+            "type": "integer",
+            "format": "int32",
+            "example": 5
+          },
+          "cantidadReposicion": {
+            "type": "integer",
+            "format": "int32",
+            "example": 20
+          }
+        },
+        "description": "Alta de un producto en el inventario de una sucursal"
+      },
+      "CollectionModelEntityModelVenta": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "ventas": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelVenta"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelSucursal": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "sucursales": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelSucursal"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "EntityModelSucursal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "example": 1
+          },
+          "nombre": {
+            "type": "string",
+            "example": "PetSalud Providencia"
+          },
+          "region": {
+            "type": "string",
+            "example": "Metropolitana"
+          },
+          "comuna": {
+            "type": "string",
+            "example": "Providencia"
+          },
+          "direccion": {
+            "type": "string",
+            "example": "Av. Providencia 1234"
+          },
+          "telefono": {
+            "type": "string",
+            "example": "+56 2 2987 6543"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelVentasPorSucursal": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "sucursales": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/VentasPorSucursal"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "VentasPorSucursal": {
+        "type": "object",
+        "properties": {
+          "sucursalId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 2
+          },
+          "sucursal": {
+            "type": "string",
+            "example": "PetSalud Providencia"
+          },
+          "ventas": {
+            "type": "integer",
+            "format": "int64",
+            "example": 9
+          },
+          "monto": {
+            "type": "number",
+            "example": 245900
+          }
+        },
+        "description": "Cantidad de ventas y monto por sucursal"
+      },
+      "CollectionModelVentasPorMes": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "meses": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/VentasPorMes"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "VentasPorMes": {
+        "type": "object",
+        "properties": {
+          "anio": {
+            "type": "integer",
+            "format": "int32",
+            "example": 2026
+          },
+          "mes": {
+            "type": "integer",
+            "format": "int32",
+            "example": 12
+          },
+          "ventas": {
+            "type": "integer",
+            "format": "int64",
+            "example": 18
+          },
+          "monto": {
+            "type": "number",
+            "example": 512340
+          }
+        },
+        "description": "Tendencia de compras: cantidad de ventas y monto por mes"
+      },
+      "CollectionModelVentasPorCategoria": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "categorias": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/VentasPorCategoria"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "VentasPorCategoria": {
+        "type": "object",
+        "properties": {
+          "categoria": {
+            "type": "string",
+            "example": "MEDICAMENTOS",
+            "enum": [
+              "MEDICAMENTOS",
+              "ACCESORIOS",
+              "ALIMENTOS"
+            ]
+          },
+          "unidades": {
+            "type": "integer",
+            "format": "int64",
+            "example": 25
+          },
+          "monto": {
+            "type": "number",
+            "example": 189750
+          }
+        },
+        "description": "Unidades vendidas y monto por categoría"
+      },
+      "CollectionModelProductoVendido": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "productos": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ProductoVendido"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "ProductoVendido": {
+        "type": "object",
+        "properties": {
+          "productoId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "nombre": {
+            "type": "string",
+            "example": "Alimento Premium Adulto 3 kg"
+          },
+          "categoria": {
+            "type": "string",
+            "example": "ALIMENTOS",
+            "enum": [
+              "MEDICAMENTOS",
+              "ACCESORIOS",
+              "ALIMENTOS"
+            ]
+          },
+          "unidades": {
+            "type": "integer",
+            "format": "int64",
+            "example": 42
+          },
+          "monto": {
+            "type": "number",
+            "example": 671580
+          }
+        },
+        "description": "Unidades vendidas y monto por producto"
+      },
+      "CollectionModelProveedor": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "proveedores": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Proveedor"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelProducto": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "productos": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelPedidoProveedor": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "pedidos": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelPedidoProveedor"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelInventario": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "inventarios": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelInventario"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "description": "Momento del error",
+            "example": "2026-12-20T10:31:02.123"
+          },
+          "status": {
+            "type": "integer",
+            "description": "Código HTTP",
+            "format": "int32",
+            "example": 404
+          },
+          "error": {
+            "type": "string",
+            "description": "Nombre del código HTTP",
+            "example": "Not Found"
+          },
+          "mensaje": {
+            "type": "string",
+            "description": "Detalle del error",
+            "example": "Cita no encontrada"
+          }
+        },
+        "description": "Respuesta de error"
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "href": {
+            "type": "string"
+          },
+          "hreflang": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "deprecation": {
+            "type": "string"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "templated": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "description": "Token obtenido en POST /api/auth/login. En Swagger: Authorize y pegar solo el token.",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

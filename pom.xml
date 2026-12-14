@@ -23,6 +23,8 @@
         <module>ms-clinica</module>
         <module>ms-comercial</module>
         <module>ms-fidelizacion</module>
+        <module>api-gateway</module>
+        <module>reporte-cobertura</module>
     </modules>
 
     <properties>

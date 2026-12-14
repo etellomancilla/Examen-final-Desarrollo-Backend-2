@@ -1,0 +1,1996 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "ms-clinica · Citas e historial médico",
+    "description": "Agenda de citas según disponibilidad, historial médico digital (vacunas, diagnósticos, tratamientos y laboratorio), recordatorios automáticos y auditoría de accesos a datos médicos.",
+    "contact": {
+      "name": "Equipo PetSalud: Enrique Tello y Felipe Bustamante"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "API Gateway (punto único de entrada)"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Citas",
+      "description": "Agenda según disponibilidad del veterinario, estados y puntos por servicios"
+    },
+    {
+      "name": "Expedientes médicos",
+      "description": "Historial clínico digital: vacunas, desparasitaciones, diagnósticos, tratamientos y laboratorio. Cada acceso queda auditado"
+    }
+  ],
+  "paths": {
+    "/api/citas/{id}/estado": {
+      "put": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Cambiar el estado de una cita",
+        "description": "VETERINARIO y ADMIN. Al COMPLETAR se acreditan los puntos del servicio en ms-fidelizacion (si no responde, la cita se completa igual y los puntos se reintentan).",
+        "operationId": "cambiarEstado",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "COMPLETADA"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Estado actualizado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Estado inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Estado inexistente"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "La cita ya está COMPLETADA o CANCELADA",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 409,
+                  "error": "Conflict",
+                  "mensaje": "La cita ya está COMPLETADA o CANCELADA"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recordatorios/ejecutar": {
+      "post": {
+        "tags": [
+          "Expedientes médicos"
+        ],
+        "summary": "Ejecutar los recordatorios ahora",
+        "description": "El proceso corre solo todos los días a las 09:00; este endpoint permite lanzarlo manualmente. Solo ADMIN.",
+        "operationId": "ejecutarRecordatorios",
+        "responses": {
+          "200": {
+            "description": "Resumen de recordatorios enviados",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumenRecordatorios"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/expedientes": {
+      "get": {
+        "tags": [
+          "Expedientes médicos"
+        ],
+        "summary": "Listar todos los registros médicos",
+        "description": "VETERINARIO y ADMIN.",
+        "operationId": "listarExpedientes",
+        "responses": {
+          "200": {
+            "description": "Registros",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelExpedienteMedico"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Expedientes médicos"
+        ],
+        "summary": "Agregar un registro al historial",
+        "description": "Solo VETERINARIO; el registro queda firmado por el veterinario autenticado. Vacunas y desparasitaciones exigen la próxima dosis (genera el recordatorio automático); laboratorio exige el resultado; consulta, control y cirugía exigen diagnóstico y tratamiento.",
+        "operationId": "registrar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpedienteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "La mascota no existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "La mascota no existe"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan los datos clínicos que exige el tipo de registro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Faltan los datos clínicos que exige el tipo de registro"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Registro creado",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelExpedienteMedico"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ms-usuarios no disponible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 503,
+                  "error": "Service Unavailable",
+                  "mensaje": "ms-usuarios no disponible"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas": {
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Listar todas las citas",
+        "description": "VETERINARIO, RECEPCIONISTA y ADMIN.",
+        "operationId": "listarCitas",
+        "responses": {
+          "200": {
+            "description": "Colección de citas",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Agendar una cita",
+        "description": "Valida horario de atención (lun-sáb 09:00-18:00), que la mascota exista y sea del cliente que agenda, que el profesional sea un veterinario activo y que no se superponga con otra cita suya según la duración del servicio. CLIENTE (sus mascotas), RECEPCIONISTA y ADMIN.",
+        "operationId": "agendar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CitaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Cita agendada; Location apunta al nuevo recurso",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos faltantes, fecha pasada, fuera de horario o el profesional no es veterinario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Datos faltantes, fecha pasada, fuera de horario o el profesional no es veterinario"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "La mascota o el veterinario no existen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "La mascota o el veterinario no existen"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ms-usuarios no disponible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 503,
+                  "error": "Service Unavailable",
+                  "mensaje": "ms-usuarios no disponible"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El veterinario ya tiene una cita que se superpone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 409,
+                  "error": "Conflict",
+                  "mensaje": "El veterinario ya tiene una cita que se superpone"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/veterinarios/{veterinarioId}/disponibilidad": {
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Disponibilidad de un veterinario",
+        "description": "Bloques libres de 30 minutos en el día indicado. Cualquier usuario autenticado; incluye el enlace para agendar.",
+        "operationId": "disponibilidad",
+        "parameters": [
+          {
+            "name": "veterinarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 2
+          },
+          {
+            "name": "fecha",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "example": "2026-12-21"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bloques libres",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelDisponibilidad"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fecha mal formada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Fecha mal formada"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reportes/servicios-mas-solicitados": {
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Servicios más solicitados",
+        "description": "Reporte de demanda de servicios veterinarios (citas no canceladas). Solo ADMIN.",
+        "operationId": "serviciosMasSolicitados",
+        "responses": {
+          "200": {
+            "description": "Servicios ordenados por cantidad de citas",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelServicioDemandado"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/expedientes/{id}": {
+      "get": {
+        "tags": [
+          "Expedientes médicos"
+        ],
+        "summary": "Obtener un registro médico",
+        "description": "Personal clínico o el dueño de la mascota.",
+        "operationId": "obtenerRegistro",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Registro",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelExpedienteMedico"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Expedientes médicos"
+        ],
+        "summary": "Eliminar un registro médico",
+        "description": "Solo ADMIN; queda auditado.",
+        "operationId": "eliminarRegistro",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Eliminado"
+          },
+          "404": {
+            "description": "No existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/expedientes/mascota/{mascotaId}": {
+      "get": {
+        "tags": [
+          "Expedientes médicos"
+        ],
+        "summary": "Historial clínico de una mascota",
+        "description": "Personal clínico o el dueño (derecho de acceso). Filtro opcional por tipo, por ejemplo solo VACUNACION.",
+        "operationId": "historial",
+        "parameters": [
+          {
+            "name": "mascotaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "description": "Tipo de registro",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CONSULTA",
+                "CONTROL",
+                "VACUNACION",
+                "DESPARASITACION",
+                "LABORATORIO",
+                "CIRUGIA"
+              ]
+            },
+            "example": "VACUNACION"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Registros, del más reciente al más antiguo",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelExpedienteMedico"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/{id}": {
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Obtener una cita",
+        "description": "Un CLIENTE solo ve las suyas. Las acciones disponibles dependen del estado y del rol.",
+        "operationId": "obtenerCita",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cita con enlaces a la mascota, historial clínico y acciones",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Cancelar una cita",
+        "description": "La marca como CANCELADA sin borrarla. CLIENTE (las suyas), RECEPCIONISTA y ADMIN.",
+        "operationId": "cancelar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "409": {
+            "description": "Ya estaba COMPLETADA o CANCELADA",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 409,
+                  "error": "Conflict",
+                  "mensaje": "Ya estaba COMPLETADA o CANCELADA"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Cita cancelada",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 404,
+                  "error": "Not Found",
+                  "mensaje": "No existe"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/veterinario/{veterinarioId}": {
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Agenda de un veterinario",
+        "description": "VETERINARIO, RECEPCIONISTA y ADMIN.",
+        "operationId": "agendaVeterinario",
+        "parameters": [
+          {
+            "name": "veterinarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Citas del veterinario",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/mascota/{mascotaId}": {
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Citas de una mascota",
+        "description": "Un CLIENTE solo ve las de sus mascotas.",
+        "operationId": "citasDeMascota",
+        "parameters": [
+          {
+            "name": "mascotaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Citas de la mascota",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/entre-fechas": {
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Citas entre dos fechas",
+        "description": "VETERINARIO, RECEPCIONISTA y ADMIN.",
+        "operationId": "entreFechas",
+        "parameters": [
+          {
+            "name": "inicio",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "example": "2026-12-01T00:00:00"
+          },
+          {
+            "name": "fin",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "example": "2026-12-31T23:59:59"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Citas en el rango",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rango inválido o fechas mal formadas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 400,
+                  "error": "Bad Request",
+                  "mensaje": "Rango inválido o fechas mal formadas"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/cliente/{clienteId}": {
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Citas de un cliente",
+        "description": "Un CLIENTE solo ve las suyas.",
+        "operationId": "citasDeCliente",
+        "parameters": [
+          {
+            "name": "clienteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 5
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Citas del cliente",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auditoria/expedientes": {
+      "get": {
+        "tags": [
+          "Expedientes médicos"
+        ],
+        "summary": "Auditoría de accesos a datos médicos",
+        "description": "Quién leyó, creó o eliminó información médica y cuándo. Solo ADMIN.",
+        "operationId": "auditoria",
+        "parameters": [
+          {
+            "name": "mascotaId",
+            "in": "query",
+            "description": "Filtrar por mascota",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Accesos, del más reciente al más antiguo",
+            "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelAuditoriaAcceso"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado: falta el token, es inválido o expiró",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "mensaje": "No autenticado: falta el token, es inválido o expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso: el rol del usuario no puede usar este recurso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "timestamp": "2026-12-20T10:31:02.123",
+                  "status": 403,
+                  "error": "Forbidden",
+                  "mensaje": "Sin permiso: el rol del usuario no puede usar este recurso"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EntityModelCita": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "example": 1
+          },
+          "mascotaId": {
+            "type": "integer",
+            "description": "Mascota atendida (ms-usuarios)",
+            "format": "int64",
+            "example": 1
+          },
+          "clienteId": {
+            "type": "integer",
+            "description": "Dueño de la mascota al momento de agendar",
+            "format": "int64",
+            "readOnly": true,
+            "example": 5
+          },
+          "veterinarioId": {
+            "type": "integer",
+            "description": "Veterinario a cargo (ms-usuarios)",
+            "format": "int64",
+            "example": 2
+          },
+          "sucursalId": {
+            "type": "integer",
+            "description": "Sucursal (ms-comercial)",
+            "format": "int64",
+            "example": 1
+          },
+          "fechaHora": {
+            "type": "string",
+            "description": "Inicio de la atención (ISO 8601)",
+            "example": "2026-12-21T10:00:00"
+          },
+          "tipoServicio": {
+            "type": "string",
+            "example": "CONSULTA_GENERAL",
+            "enum": [
+              "CONSULTA_GENERAL",
+              "VACUNACION",
+              "DESPARASITACION",
+              "CONTROL",
+              "ESTERILIZACION",
+              "CIRUGIA",
+              "PELUQUERIA",
+              "BANIO"
+            ]
+          },
+          "motivo": {
+            "type": "string",
+            "example": "Control anual y vacuna antirrábica"
+          },
+          "estado": {
+            "type": "string",
+            "readOnly": true,
+            "example": "AGENDADA",
+            "enum": [
+              "AGENDADA",
+              "COMPLETADA",
+              "CANCELADA"
+            ]
+          },
+          "puntosAcreditados": {
+            "type": "boolean",
+            "description": "Los puntos del servicio ya fueron acreditados en ms-fidelizacion",
+            "readOnly": true
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "Links": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/Link"
+        }
+      },
+      "ResumenRecordatorios": {
+        "type": "object",
+        "properties": {
+          "citasRecordadas": {
+            "type": "integer",
+            "description": "Recordatorios de citas en las próximas 24 horas",
+            "format": "int32",
+            "example": 2
+          },
+          "controlesRecordados": {
+            "type": "integer",
+            "description": "Recordatorios de vacunas, desparasitaciones y controles de los próximos 7 días",
+            "format": "int32",
+            "example": 1
+          },
+          "puntosReintentados": {
+            "type": "integer",
+            "description": "Citas completadas cuyos puntos se acreditaron en este reintento",
+            "format": "int32",
+            "example": 0
+          }
+        },
+        "description": "Resultado de una ejecución del proceso de recordatorios"
+      },
+      "ExpedienteRequest": {
+        "required": [
+          "descripcion",
+          "mascotaId",
+          "tipo"
+        ],
+        "type": "object",
+        "properties": {
+          "mascotaId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "tipo": {
+            "type": "string",
+            "example": "VACUNACION",
+            "enum": [
+              "CONSULTA",
+              "CONTROL",
+              "VACUNACION",
+              "DESPARASITACION",
+              "LABORATORIO",
+              "CIRUGIA"
+            ]
+          },
+          "descripcion": {
+            "type": "string",
+            "example": "Vacuna antirrábica anual, lote AR-2291"
+          },
+          "diagnostico": {
+            "type": "string",
+            "description": "Obligatorio en CONSULTA, CONTROL y CIRUGIA",
+            "example": "Paciente sano"
+          },
+          "tratamiento": {
+            "type": "string",
+            "description": "Obligatorio en CONSULTA, CONTROL y CIRUGIA",
+            "example": "Reposo 24 horas"
+          },
+          "resultadoLaboratorio": {
+            "type": "string",
+            "description": "Obligatorio en LABORATORIO",
+            "example": "Hemograma normal"
+          },
+          "proximoControl": {
+            "type": "string",
+            "description": "Obligatoria en VACUNACION y DESPARASITACION",
+            "format": "date",
+            "example": "2027-12-21"
+          },
+          "citaId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          }
+        },
+        "description": "Registro a agregar al historial médico. Lo firma el veterinario autenticado"
+      },
+      "EntityModelExpedienteMedico": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "example": 1
+          },
+          "mascotaId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "veterinarioId": {
+            "type": "integer",
+            "description": "Veterinario que firma el registro (el usuario autenticado)",
+            "format": "int64",
+            "readOnly": true,
+            "example": 2
+          },
+          "citaId": {
+            "type": "integer",
+            "description": "Cita en la que se registró (opcional)",
+            "format": "int64",
+            "example": 1
+          },
+          "tipo": {
+            "type": "string",
+            "example": "VACUNACION",
+            "enum": [
+              "CONSULTA",
+              "CONTROL",
+              "VACUNACION",
+              "DESPARASITACION",
+              "LABORATORIO",
+              "CIRUGIA"
+            ]
+          },
+          "fecha": {
+            "type": "string",
+            "readOnly": true,
+            "example": "2026-12-21T10:40:00"
+          },
+          "descripcion": {
+            "type": "string",
+            "example": "Vacuna antirrábica anual, lote AR-2291"
+          },
+          "diagnostico": {
+            "type": "string",
+            "example": "Paciente sano, apto para vacunación"
+          },
+          "tratamiento": {
+            "type": "string",
+            "example": "Reposo 24 horas"
+          },
+          "resultadoLaboratorio": {
+            "type": "string",
+            "description": "Resultados de laboratorio (obligatorio en registros LABORATORIO)",
+            "example": "Hemograma dentro de rangos normales"
+          },
+          "proximoControl": {
+            "type": "string",
+            "description": "Próxima dosis o control (obligatorio en vacunas y desparasitaciones)",
+            "format": "date",
+            "example": "2027-12-21"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CitaRequest": {
+        "required": [
+          "fechaHora",
+          "mascotaId",
+          "motivo",
+          "tipoServicio",
+          "veterinarioId"
+        ],
+        "type": "object",
+        "properties": {
+          "mascotaId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "veterinarioId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 2
+          },
+          "sucursalId": {
+            "type": "integer",
+            "description": "Sucursal donde se atiende",
+            "format": "int64",
+            "example": 1
+          },
+          "fechaHora": {
+            "type": "string",
+            "description": "Inicio, dentro del horario de atención (lunes a sábado, 09:00 a 18:00)",
+            "example": "2026-12-21T10:00:00"
+          },
+          "tipoServicio": {
+            "type": "string",
+            "example": "CONSULTA_GENERAL",
+            "enum": [
+              "CONSULTA_GENERAL",
+              "VACUNACION",
+              "DESPARASITACION",
+              "CONTROL",
+              "ESTERILIZACION",
+              "CIRUGIA",
+              "PELUQUERIA",
+              "BANIO"
+            ]
+          },
+          "motivo": {
+            "type": "string",
+            "example": "Control anual y vacuna antirrábica"
+          }
+        },
+        "description": "Datos para agendar una cita"
+      },
+      "EntityModelDisponibilidad": {
+        "type": "object",
+        "properties": {
+          "veterinarioId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 2
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-21"
+          },
+          "bloquesLibres": {
+            "type": "array",
+            "example": [
+              "09:00",
+              "09:30",
+              "11:00"
+            ],
+            "items": {
+              "type": "string",
+              "example": "[\"09:00\",\"09:30\",\"11:00\"]"
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelServicioDemandado": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "servicios": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ServicioDemandado"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "ServicioDemandado": {
+        "type": "object",
+        "properties": {
+          "servicio": {
+            "type": "string",
+            "example": "CONSULTA_GENERAL"
+          },
+          "citas": {
+            "type": "integer",
+            "format": "int64",
+            "example": 12
+          }
+        },
+        "description": "Cantidad de citas por tipo de servicio"
+      },
+      "CollectionModelEntityModelExpedienteMedico": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "expedientes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelExpedienteMedico"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelCita": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "citas": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "AuditoriaAcceso": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mascotaId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "expedienteId": {
+            "type": "integer",
+            "description": "Registro afectado (vacío si se leyó el historial completo)",
+            "format": "int64",
+            "example": 3
+          },
+          "usuarioId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 2
+          },
+          "rol": {
+            "type": "string",
+            "example": "VETERINARIO"
+          },
+          "accion": {
+            "type": "string",
+            "example": "LECTURA",
+            "enum": [
+              "LECTURA",
+              "CREACION",
+              "ELIMINACION"
+            ]
+          },
+          "fecha": {
+            "type": "string",
+            "example": "2026-12-21T10:41:00"
+          }
+        },
+        "description": "Acceso registrado a datos médicos"
+      },
+      "CollectionModelAuditoriaAcceso": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "accesos": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AuditoriaAcceso"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "description": "Momento del error",
+            "example": "2026-12-20T10:31:02.123"
+          },
+          "status": {
+            "type": "integer",
+            "description": "Código HTTP",
+            "format": "int32",
+            "example": 404
+          },
+          "error": {
+            "type": "string",
+            "description": "Nombre del código HTTP",
+            "example": "Not Found"
+          },
+          "mensaje": {
+            "type": "string",
+            "description": "Detalle del error",
+            "example": "Cita no encontrada"
+          }
+        },
+        "description": "Respuesta de error"
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "href": {
+            "type": "string"
+          },
+          "hreflang": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "deprecation": {
+            "type": "string"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "templated": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "description": "Token obtenido en POST /api/auth/login. En Swagger: Authorize y pegar solo el token.",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

@@ -184,7 +184,7 @@ class CitaServiceTest {
             Cita c = service.cambiarEstado(1L, "completada");
             assertThat(c.getEstado()).isEqualTo(EstadoCita.COMPLETADA);
             assertThat(c.isPuntosAcreditados()).isTrue();
-            verify(fidelizacion).acreditarPuntos(5L, 50, "Puntos por servicio: CONSULTA_GENERAL", "cita-1");
+            verify(fidelizacion).acreditarPuntos(5L, 50, "Puntos por servicio: Consulta general", "cita-1");
         }
 
         @Test

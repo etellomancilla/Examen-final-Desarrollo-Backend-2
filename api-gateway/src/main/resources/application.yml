@@ -1,0 +1,95 @@
+server:
+  port: ${PORT:8080}
+
+petsalud:
+  servicios:
+    usuarios-url: ${USUARIOS_URL:http://localhost:8081}
+    clinica-url: ${CLINICA_URL:http://localhost:8082}
+    comercial-url: ${COMERCIAL_URL:http://localhost:8083}
+    fidelizacion-url: ${FIDELIZACION_URL:http://localhost:8084}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      # Cabeceras X-Forwarded-*: los servicios arman los enlaces HATEOAS con la dirección del gateway
+      x-forwarded:
+        enabled: true
+      globalcors:
+        cors-configurations:
+          '[/api/**]':
+            allowedOriginPatterns: "http://localhost:*"
+            allowedMethods: GET,POST,PUT,DELETE,OPTIONS
+            allowedHeaders: "*"
+            exposedHeaders: Location,X-Correlation-Id
+      # Las rutas /api/internal/** (comunicación entre servicios) no se publican: ninguna ruta las acepta -> 404
+      routes:
+        - id: ms-usuarios
+          uri: ${petsalud.servicios.usuarios-url}
+          predicates:
+            - Path=/api,/api/auth/**,/api/usuarios/**,/api/mascotas/**,/api/privacidad/**
+        - id: ms-clinica
+          uri: ${petsalud.servicios.clinica-url}
+          predicates:
+            - Path=/api/citas/**,/api/veterinarios/**,/api/expedientes/**,/api/auditoria/**,/api/recordatorios/**,/api/reportes/servicios-mas-solicitados
+        - id: ms-comercial
+          uri: ${petsalud.servicios.comercial-url}
+          predicates:
+            - Path=/api/productos/**,/api/proveedores/**,/api/sucursales/**,/api/inventario/**,/api/pedidos/**,/api/ventas/**,/api/reportes/**
+        - id: ms-fidelizacion
+          uri: ${petsalud.servicios.fidelizacion-url}
+          predicates:
+            - Path=/api/recompensas/**,/api/notificaciones/**
+        # Documentación OpenAPI de cada servicio, para el Swagger UI unificado
+        - id: docs-usuarios
+          uri: ${petsalud.servicios.usuarios-url}
+          predicates:
+            - Path=/docs/usuarios/v3/api-docs
+          filters:
+            - SetPath=/v3/api-docs
+        - id: docs-clinica
+          uri: ${petsalud.servicios.clinica-url}
+          predicates:
+            - Path=/docs/clinica/v3/api-docs
+          filters:
+            - SetPath=/v3/api-docs
+        - id: docs-comercial
+          uri: ${petsalud.servicios.comercial-url}
+          predicates:
+            - Path=/docs/comercial/v3/api-docs
+          filters:
+            - SetPath=/v3/api-docs
+        - id: docs-fidelizacion
+          uri: ${petsalud.servicios.fidelizacion-url}
+          predicates:
+            - Path=/docs/fidelizacion/v3/api-docs
+          filters:
+            - SetPath=/v3/api-docs
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    persist-authorization: true
+    operations-sorter: method
+    urls-primary-name: ms-usuarios
+    urls:
+      - name: ms-usuarios
+        url: /docs/usuarios/v3/api-docs
+      - name: ms-clinica
+        url: /docs/clinica/v3/api-docs
+      - name: ms-comercial
+        url: /docs/comercial/v3/api-docs
+      - name: ms-fidelizacion
+        url: /docs/fidelizacion/v3/api-docs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+# En macOS Netty avisa que no encuentra su resolvedor DNS nativo y usa el del sistema; no afecta el funcionamiento
+logging:
+  level:
+    io.netty.resolver.dns.DnsServerAddressStreamProviders: "OFF"

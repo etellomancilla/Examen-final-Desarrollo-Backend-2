@@ -80,7 +80,7 @@ public class ExpedienteMedico {
             throw new IllegalArgumentException("Un registro de laboratorio requiere el resultado");
         }
         if (tipo.requiereProximaDosis() && proximoControl == null) {
-            throw new IllegalArgumentException("Una " + tipo.name().toLowerCase() + " requiere la fecha de la próxima dosis");
+            throw new IllegalArgumentException("Una " + tipo.getNombre() + " requiere la fecha de la próxima dosis");
         }
     }
 
