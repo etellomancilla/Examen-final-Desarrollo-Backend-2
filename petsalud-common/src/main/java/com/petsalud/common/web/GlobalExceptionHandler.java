@@ -2,6 +2,7 @@ package com.petsalud.common.web;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -39,6 +40,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<ErrorResponse> conflicto(IllegalStateException ex) {
         return respuesta(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    /**
+     * Integridad de reservas y compras: si dos operaciones modifican el mismo registro (por ejemplo, el stock de un producto
+     * en una sucursal o una cita), la segunda falla por el control optimista (@Version) y se informa como conflicto.
+     */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<ErrorResponse> modificacionConcurrente(OptimisticLockingFailureException ex) {
+        log.info("Conflicto de concurrencia: {}", ex.getMessage());
+        return respuesta(HttpStatus.CONFLICT, "El registro fue modificado por otra operación al mismo tiempo. Intente nuevamente");
     }
 
     @ExceptionHandler(AuthenticationException.class)

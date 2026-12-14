@@ -21,6 +21,7 @@
         <module>petsalud-common</module>
         <module>ms-usuarios</module>
         <module>ms-clinica</module>
+        <module>ms-comercial</module>
         <module>ms-fidelizacion</module>
     </modules>
 
