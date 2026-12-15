@@ -3,7 +3,7 @@
 Backend de la **Clínica Veterinaria PetSalud** (4 sucursales en la Región Metropolitana y Valparaíso), construido como
 microservicios con Spring Boot 3.3, Spring Cloud Gateway, Spring Security + JWT, OpenAPI y HATEOAS.
 
-> Examen Final Transversal — Desarrollo Backend II (PBY2202)
+> Evaluación Final Transversal, Desarrollo Backend II (PBY2202)
 > Equipo: **Enrique Tello Mancilla** y **Felipe Bustamante Latorre**
 
 **Video de presentación:** _(enlace al video en Kaltura)_
@@ -31,8 +31,8 @@ flowchart LR
 | `ms-clinica` | 8082 | Agenda según disponibilidad, historial médico (vacunas, diagnósticos, tratamientos, laboratorio), auditoría de accesos, recordatorios automáticos |
 | `ms-comercial` | 8083 | Catálogo, stock por sucursal, ventas atómicas, órdenes de compra automáticas a proveedores, reportes de demanda y tendencias |
 | `ms-fidelizacion` | 8084 | Puntos por compras y servicios, canje, notificaciones, campañas (respeta la oposición a promociones) |
-| `petsalud-common` | — | Librería compartida: JWT, filtro de seguridad, errores uniformes, OpenAPI común, cliente REST entre servicios |
-| `reporte-cobertura` | — | Reporte JaCoCo agregado de todos los módulos |
+| `petsalud-common` | - | Librería compartida: JWT, filtro de seguridad, errores uniformes, OpenAPI común, cliente REST entre servicios |
+| `reporte-cobertura` | - | Reporte JaCoCo agregado de todos los módulos |
 
 Cada microservicio valida el JWT por su cuenta (el gateway no es el único control). La comunicación entre servicios usa
 `/api/internal/**` con un token de servicio de 5 minutos (rol `SERVICIO`); esas rutas no son accesibles desde el gateway.
