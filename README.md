@@ -6,7 +6,6 @@ microservicios con Spring Boot 3.3, Spring Cloud Gateway, Spring Security + JWT,
 > Evaluación Final Transversal, Desarrollo Backend II (PBY2202)
 > Equipo: **Enrique Tello Mancilla** y **Felipe Bustamante Latorre**
 
-
 ## Arquitectura
 
 ```mermaid
